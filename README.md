@@ -9,6 +9,8 @@ assets/site.js           product view tabs, run-page timeline, floor animation, 
 assets/hero3d.js         the 3D warehouse in the hero (still frame when the visitor asks for less motion)
 assets/vendor/three.min.js   three.js r128, MIT licence in assets/vendor/three.LICENSE.txt
 assets/favicon.svg       the tab icon
+assets/img/render-*.webp 3D illustrations (warehouse, robot, workstation, charging)
+tools/render/            the page that makes those illustrations (not deployed, see .vercelignore)
 ```
 
 ## Preview locally
@@ -23,4 +25,5 @@ The payback figures on the page are example figures from a demo scenario, and th
 them as examples.
 
 The 3D scene and the product views are illustrations built for this page from the demo
-scenario. They are not screenshots of a customer deployment.
+scenario. They are not screenshots of a customer deployment. The pictures in assets/img are
+3D illustrations of generic scenes, made with tools/render.

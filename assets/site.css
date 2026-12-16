@@ -269,18 +269,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .sol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .sol { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease; }
 .sol:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.sol-art { background: linear-gradient(135deg, #0d1628, #14203a); padding: 22px; }
-.sol-art svg { width: 100%; height: 120px; }
-.a-rack { fill: #24365a; }
-.a-lane { stroke: #f5b83d; stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
-.a-lines { stroke: rgba(255, 255, 255, .5); stroke-width: 3; stroke-linecap: round; fill: none; }
-.a-bot rect:first-child { fill: #e8eefb; }
-.a-tote { fill: var(--accent) !important; }
-.a-wheel { fill: #0b1220; stroke: #64748b; stroke-width: 2; }
-.a-led { fill: var(--accent-2) !important; }
-.a-pack { fill: rgba(37, 99, 235, .22); stroke: var(--accent-2); stroke-width: 1.5; }
-.a-pack-2 { fill: rgba(79, 140, 255, .22); stroke: var(--blue); }
-.a-pack-3 { fill: rgba(167, 139, 250, .22); stroke: var(--violet); }
+.sol-art { background: #0d1628; aspect-ratio: 16 / 10; overflow: hidden; }
+.sol-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.sol:hover .sol-art img { transform: scale(1.04); }
 .sol h3 { font-size: 21px; margin: 26px 26px 10px; }
 .sol > p { color: var(--muted); margin: 0 26px; }
 .ticks { margin: 20px 26px 28px; display: grid; gap: 8px; font-size: 15px; }
@@ -297,6 +288,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* Company */
 .company { background: var(--bg-soft); border-top: 1px solid var(--line); }
+.shot { margin: 32px 0 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: 13px; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--line); }
 .company-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start; }
 .values { display: grid; gap: 16px; }
 .values li { padding: 26px 28px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); border-left: 3px solid var(--accent); }
