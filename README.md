@@ -1,13 +1,14 @@
 # roibot.us website
 
-The public site for ROIBOT.us. It is a static site: plain HTML, CSS and a small
-script, with no build step, so any static host can serve it (GitHub Pages, Vercel, Netlify, S3).
+The public site for ROIBOT.us. It is a static site: plain HTML, CSS and JavaScript, with no build step, so any static host can serve it (GitHub Pages, Vercel, Netlify, S3).
 
 ```
-index.html          the one page: hero floor, payback, who it is for, what you get today, contact
-assets/styles.css   the styles (palette and type scale at the top)
-assets/floor.js     the animated floor in the hero (still when the visitor asks for less motion)
-assets/favicon.svg  the tab icon
+index.html               the page: hero, problem, platform, product views, results, solutions, trust, company, contact
+assets/site.css          the styles (palette and type scale at the top)
+assets/site.js           product view tabs, run-page timeline, floor animation, reveal on scroll
+assets/hero3d.js         the 3D warehouse in the hero (still frame when the visitor asks for less motion)
+assets/vendor/three.min.js   three.js r128, MIT licence in assets/vendor/three.LICENSE.txt
+assets/favicon.svg       the tab icon
 ```
 
 ## Preview locally
@@ -20,3 +21,6 @@ python3 -m http.server 8000    # then open http://localhost:8000
 
 The payback figures on the page are example figures from a demo scenario, and the page labels
 them as examples.
+
+The 3D scene and the product views are illustrations built for this page from the demo
+scenario. They are not screenshots of a customer deployment.

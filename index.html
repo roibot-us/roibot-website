@@ -3,199 +3,449 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ROIBOT.us: know the return before you buy the robots</title>
-  <meta name="description" content="ROIBOT.us builds a working model of your robot operation, tries every change you are weighing, and shows which one pays off before you spend on it.">
-  <meta property="og:title" content="ROIBOT.us: know the return before you buy the robots">
-  <meta property="og:description" content="Simulation for warehouse robot fleets that ranks every change by the money it makes you.">
+  <title>ROIBOT.us | Simulation that shows which robot investment pays off</title>
+  <meta name="description" content="ROIBOT.us builds a digital twin of your robot operation, simulates every change you are weighing, and ranks them by the money they make, before you spend.">
+  <meta property="og:title" content="ROIBOT.us | Know the return before you buy the robots">
+  <meta property="og:description" content="A digital twin for warehouse robot fleets that simulates every change and ranks it by payback.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.roibot.us/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:site" content="@roibot_us">
+  <meta name="theme-color" content="#0a1020">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="wrap header-row">
-      <a class="wordmark" href="/" aria-label="ROIBOT.us home">ROIBOT<span>.us</span></a>
+      <a class="brand" href="#top" aria-label="ROIBOT.us home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="28" height="15" rx="4"/><circle cx="9" cy="26" r="3"/><circle cx="23" cy="26" r="3"/><rect x="11" y="4" width="10" height="6" rx="2"/></svg>
+        <span>ROIBOT<em>.us</em></span>
+      </a>
       <nav aria-label="Main">
         <ul class="nav">
-          <li><a href="#payback">Payback</a></li>
-          <li><a href="#who">Who it's for</a></li>
-          <li><a href="#today">Today</a></li>
-          <li><a class="nav-cta" href="#contact">Book a demo</a></li>
+          <li><a href="#platform">Platform</a></li>
+          <li><a href="#product">Product</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#solutions">Solutions</a></li>
+          <li><a href="#company">Company</a></li>
         </ul>
       </nav>
+      <a class="btn btn-primary btn-sm" href="#contact">Book a demo</a>
     </div>
   </header>
 
   <main id="main">
 
-    <section class="hero">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
       <div class="wrap hero-grid">
-        <div class="hero-text">
-          <h1>Know the return before you buy the robots.</h1>
-          <p class="lede">ROIBOT.us builds a working model of your robot operation, tries every change you're weighing, and shows which one pays off, in dollars, before you spend a cent on it.</p>
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Digital twin for warehouse robot fleets</p>
+          <h1 id="hero-title">Know the return<br>before you buy the robots.</h1>
+          <p class="lede">ROIBOT.us builds a working model of your robot operation, simulates every change you are weighing, and ranks each one by the money it makes you. Decide with evidence, not vendor promises.</p>
           <div class="actions">
-            <a class="btn btn-tape" href="#contact">Book a demo</a>
-            <a class="btn btn-ghost" href="#payback">See how it pays</a>
+            <a class="btn btn-primary" href="#contact">Book a demo</a>
+            <a class="btn btn-ghost" href="#product">See the product <span aria-hidden="true">&rarr;</span></a>
           </div>
+          <ul class="hero-points">
+            <li>Whole shifts simulated in seconds</li>
+            <li>Every change ranked by payback</li>
+            <li>Every number traceable</li>
+          </ul>
         </div>
 
-        <div class="stage">
-          <div class="tilt">
-            <svg id="floor-svg" viewBox="0 0 720 440" role="img" aria-labelledby="floor-title floor-desc">
-              <title id="floor-title">A warehouse floor seen from above, with robots at work</title>
-              <desc id="floor-desc">Six robots carry totes from a pick station to a drop station and stop at a charger when their battery runs low. A counter beside the floor adds up the totes delivered and what they are worth.</desc>
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M40 0H0V40" fill="none" class="grid-line"/>
-                </pattern>
-              </defs>
-              <rect width="720" height="440" class="slab"/>
-              <rect width="720" height="440" fill="url(#grid)"/>
-              <path class="tape" d="M160 280 H560"/>
-              <path class="tape tape-thin" d="M560 280 L560 180 L360 120 L160 180 L160 280"/>
-              <path class="tape tape-thin" d="M90 100 L160 180"/>
-              <g class="area"><rect x="40" y="70" width="100" height="60"/><text x="90" y="62">Staging</text></g>
-              <g class="area"><rect x="580" y="70" width="100" height="60"/><text x="630" y="62">Repair</text></g>
-              <g class="station"><rect x="125" y="292" width="70" height="34"/><text x="160" y="350">Pick</text></g>
-              <g class="station"><rect x="535" y="292" width="50" height="34"/><text x="560" y="350">Drop</text></g>
-              <g class="station station-charger"><rect x="340" y="84" width="40" height="28"/><text x="360" y="76">Charger</text></g>
-              <g id="robots"></g>
-            </svg>
+        <div class="hero-visual">
+          <div class="twin-frame">
+            <div class="twin-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="twin-title">TwinForge · Floor · Demo warehouse</span>
+              <span class="live"><span class="dot"></span> Simulating</span>
+            </div>
+            <div class="twin-stage" id="twin">
+              <canvas id="twin-canvas" role="img" aria-label="A 3D warehouse with autonomous mobile robots carrying totes between racks, a pick station, a drop station and a charger"></canvas>
+            </div>
+            <div class="twin-hud">
+              <div class="hud-card">
+                <span class="hud-label">Totes delivered</span>
+                <span class="hud-num" id="hud-totes">0</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">Robots on duty</span>
+                <span class="hud-num">6</span>
+              </div>
+              <div class="hud-card hud-accent">
+                <span class="hud-label">2nd charger pays back in</span>
+                <span class="hud-num">19.6 mo</span>
+              </div>
+            </div>
           </div>
-
-          <div class="chip chip-live">
-            <span class="chip-label">Totes delivered</span>
-            <span class="chip-num" id="totes">0</span>
-            <span class="chip-label">Value so far</span>
-            <span class="chip-num chip-money" id="value">$0.00</span>
-          </div>
-          <div class="chip chip-pay">
-            <span class="chip-big">19.6 months</span>
-            <span class="chip-label">payback on a second charger</span>
-          </div>
-          <p class="stage-note">Demo site, example prices</p>
+          <p class="visual-note">3D scene for illustration. Payback from our demo scenario with example prices.</p>
         </div>
       </div>
-      <div class="tape-edge" aria-hidden="true"></div>
-    </section>
 
-    <section class="problem wrap">
-      <h2>Robot fleets get bought on promises.</h2>
-      <div class="pains">
-        <p><strong>Vendors quote throughput.</strong> Nobody can say whether your site will hit it.</p>
-        <p><strong>Operators guess.</strong> More robots, another charger or a new layout? Each one is a bet.</p>
-        <p><strong>Finance waits.</strong> The payback shows up months after the money is spent.</p>
+      <div class="wrap built-for">
+        <span class="built-label">Built for</span>
+        <ul>
+          <li>Warehouse operators</li>
+          <li>AMR makers</li>
+          <li>System integrators</li>
+          <li>Finance and investment teams</li>
+        </ul>
       </div>
-      <p class="answer">ROIBOT.us answers the money question first, on a copy of your operation, so the bet becomes a decision.</p>
     </section>
 
-    <section id="payback" class="payback">
+    <!-- PROBLEM -->
+    <section class="section problem" aria-labelledby="problem-title">
       <div class="wrap">
-        <h2>From "what if" to "here's the return" in three steps</h2>
-        <ol class="steps">
-          <li>
-            <h3>Tell us what success looks like</h3>
-            <p>The targets you agreed with your customer, what a delivery is worth to you, and the changes on the table.</p>
+        <div class="section-head">
+          <p class="kicker">The problem</p>
+          <h2 id="problem-title">Robot fleets are still bought on promises.</h2>
+          <p class="section-lede">A fleet decision locks in capital for years, yet the evidence behind it is usually a vendor's throughput claim and a spreadsheet.</p>
+        </div>
+        <div class="pain-grid">
+          <article class="pain">
+            <span class="pain-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-5 3 3 5-7"/></svg></span>
+            <h3>Throughput is a guess</h3>
+            <p>Vendors quote what a robot can do. Nobody can say what your site, your layout and your shifts will actually deliver.</p>
+          </article>
+          <article class="pain">
+            <span class="pain-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+            <h3>Every change is a bet</h3>
+            <p>More robots, another charger, a new layout? Each option competes for the same budget, and each one is hard to undo.</p>
+          </article>
+          <article class="pain">
+            <span class="pain-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8"/></svg></span>
+            <h3>Payback shows up too late</h3>
+            <p>Finance only learns whether the investment worked months after the money is spent.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATFORM -->
+    <section class="section platform" id="platform" aria-labelledby="platform-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">The platform</p>
+          <h2 id="platform-title">Model. Simulate. Measure. Decide.</h2>
+          <p class="section-lede">TwinForge, our simulation engine, turns a description of your operation into a ranked list of investments, each with its payback.</p>
+        </div>
+        <ol class="pillars">
+          <li class="pillar">
+            <span class="pillar-num">01</span>
+            <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v6l9 5 9-5V9"/></svg></span>
+            <h3>Model</h3>
+            <p>Your floor, stations, chargers, robots and shifts become a digital twin, including breakdowns, repairs and spare robots.</p>
           </li>
-          <li>
-            <h3>We act out your site</h3>
-            <p>Your robots, stations, chargers and shifts, run a whole shift in seconds, many times over, with each change and without it.</p>
+          <li class="pillar">
+            <span class="pillar-num">02</span>
+            <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8V4z"/></svg></span>
+            <h3>Simulate</h3>
+            <p>A whole shift runs in seconds, many times over, with each change and without it, on the same random days.</p>
           </li>
-          <li>
-            <h3>You get the winner, in dollars</h3>
-            <p>Every option ranked by the return it makes, with a replay to watch and every step of the math on the page.</p>
+          <li class="pillar">
+            <span class="pillar-num">03</span>
+            <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg></span>
+            <h3>Measure</h3>
+            <p>See what happened, what limits it and where the fleet's time goes: moving, working, waiting or charging.</p>
+          </li>
+          <li class="pillar">
+            <span class="pillar-num">04</span>
+            <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            <h3>Decide</h3>
+            <p>Every option ranked by your business case: added value, net return, break-even and payback time.</p>
           </li>
         </ol>
+      </div>
+    </section>
 
-        <div class="case">
-          <div class="case-text">
-            <h3>Does a second charger pay off for six robots?</h3>
-            <p>On our demo site, one more charger slot lifts output from 1,934 to 1,946 totes a shift. Small on the floor, real on the books.</p>
-            <p class="fine">Example figures from our demo, with an assumed value per tote and an assumed price list. A real study uses your quotes and your data.</p>
+    <!-- PRODUCT SCREENS -->
+    <section class="section product" id="product" aria-labelledby="product-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">The product</p>
+          <h2 id="product-title">One run page. Four views. One clock.</h2>
+          <p class="section-lede">Watch the floor, judge your targets, find what limits the fleet and see which change pays, all for the same moment of the same run.</p>
+        </div>
+
+        <div class="screens">
+          <div class="tabs" role="tablist" aria-label="Product views">
+            <button class="tab" type="button" role="tab" id="tab-floor" aria-controls="panel-floor" aria-selected="true">
+              <span class="tab-t">Floor</span><span class="tab-d">The operation, live</span>
+            </button>
+            <button class="tab" type="button" role="tab" id="tab-dash" aria-controls="panel-dash" aria-selected="false" tabindex="-1">
+              <span class="tab-t">Dashboard</span><span class="tab-d">Targets, judged as it runs</span>
+            </button>
+            <button class="tab" type="button" role="tab" id="tab-metrics" aria-controls="panel-metrics" aria-selected="false" tabindex="-1">
+              <span class="tab-t">Metrics and trends</span><span class="tab-d">Where the time goes</span>
+            </button>
+            <button class="tab" type="button" role="tab" id="tab-whatif" aria-controls="panel-whatif" aria-selected="false" tabindex="-1">
+              <span class="tab-t">What-ifs</span><span class="tab-d">Every change, ranked</span>
+            </button>
           </div>
-          <dl class="stats">
+
+          <div class="app">
+            <div class="app-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="app-title">Tote movers · Demo warehouse (example)</span>
+              <span class="app-clock"><span class="play" aria-hidden="true"></span> Shift time 05:42:10 / 08:00:00</span>
+            </div>
+
+            <!-- Floor -->
+            <div class="panel" role="tabpanel" id="panel-floor" aria-labelledby="tab-floor">
+              <div class="floor-wrap">
+                <svg class="floor" viewBox="0 0 800 420" role="img" aria-labelledby="fl-t">
+                  <title id="fl-t">Top view of the demo floor: racks, a pick station, a drop station and a charger, with robots coloured by what they are doing</title>
+                  <defs>
+                    <pattern id="fgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1d2a44" stroke-width="1"/></pattern>
+                  </defs>
+                  <rect width="800" height="420" fill="#0d1628"/>
+                  <rect width="800" height="420" fill="url(#fgrid)"/>
+                  <g class="racks">
+                    <rect x="210" y="74" width="380" height="24" rx="3"/><rect x="210" y="144" width="380" height="24" rx="3"/>
+                    <rect x="210" y="214" width="380" height="24" rx="3"/><rect x="210" y="284" width="380" height="24" rx="3"/>
+                  </g>
+                  <path class="lane" d="M150 50 H650 V350 H150 Z"/>
+                  <g class="st"><rect x="40" y="170" width="80" height="80" rx="6"/><text x="80" y="268">Pick</text></g>
+                  <g class="st"><rect x="680" y="170" width="80" height="80" rx="6"/><text x="720" y="268">Drop</text></g>
+                  <g class="st st-chg"><rect x="360" y="368" width="80" height="34" rx="6"/><text x="400" y="390">Charger</text></g>
+                  <g class="bots" id="floor-bots">
+                    <circle cx="260" cy="50" r="11" class="b-move"/>
+                    <circle cx="470" cy="50" r="11" class="b-move"/>
+                    <circle cx="650" cy="210" r="11" class="b-work"/>
+                    <circle cx="560" cy="350" r="11" class="b-move"/>
+                    <circle cx="150" cy="210" r="11" class="b-work"/>
+                    <circle cx="400" cy="350" r="11" class="b-chg"/>
+                  </g>
+                </svg>
+                <ul class="legend">
+                  <li><i class="b-move"></i>Moving</li>
+                  <li><i class="b-work"></i>Working at a station</li>
+                  <li><i class="b-wait"></i>Waiting in line</li>
+                  <li><i class="b-chg"></i>Charging</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="panel" role="tabpanel" id="panel-dash" aria-labelledby="tab-dash" hidden>
+              <div class="dash">
+                <div class="kpis">
+                  <div class="kpi"><span class="k-l">Totes delivered so far</span><span class="k-v">1,378</span><span class="k-s good">On pace for the shift target</span></div>
+                  <div class="kpi"><span class="k-l">Totes per hour</span><span class="k-v">242</span><span class="k-s">Average so far</span></div>
+                  <div class="kpi"><span class="k-l">Robots on duty</span><span class="k-v">6 <small>of 6</small></span><span class="k-s">No spare in use</span></div>
+                  <div class="kpi"><span class="k-l">Value so far</span><span class="k-v">$861</span><span class="k-s warn">Value per tote is an assumption</span></div>
+                </div>
+                <div class="targets">
+                  <h4>Your targets</h4>
+                  <ul>
+                    <li><span class="t-ok" aria-hidden="true"></span><span class="t-name">Totes per shift</span><span class="t-val">on pace</span></li>
+                    <li><span class="t-ok" aria-hidden="true"></span><span class="t-name">Robots available for the shift</span><span class="t-val">met so far</span></li>
+                    <li><span class="t-warn" aria-hidden="true"></span><span class="t-name">Wait at the charger</span><span class="t-val">watch</span></li>
+                  </ul>
+                  <p class="t-note">A target is judged only on what has happened so far.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="panel" role="tabpanel" id="panel-metrics" aria-labelledby="tab-metrics" hidden>
+              <div class="metrics">
+                <div class="m-block">
+                  <h4>Where the fleet's time goes</h4>
+                  <div class="stack" role="img" aria-label="Fleet time by activity: moving is the largest share, then working, charging, waiting in line and idle">
+                    <span class="s-move" style="width:56%">Moving</span>
+                    <span class="s-work" style="width:23%">Working</span>
+                    <span class="s-chg" style="width:9%"></span>
+                    <span class="s-wait" style="width:8%"></span>
+                    <span class="s-idle" style="width:4%"></span>
+                  </div>
+                  <ul class="legend legend-row">
+                    <li><i class="b-move"></i>Moving</li><li><i class="b-work"></i>Working</li><li><i class="b-chg"></i>Charging</li><li><i class="b-wait"></i>Waiting in line</li><li><i class="b-idle"></i>Idle</li>
+                  </ul>
+                </div>
+                <div class="m-block">
+                  <h4>Timeline by robot <span class="m-sub">last 10 minutes</span></h4>
+                  <div class="timeline" id="timeline" aria-hidden="true"></div>
+                </div>
+                <div class="m-block">
+                  <h4>Totes per hour <span class="m-sub">trend</span></h4>
+                  <svg class="trend" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Totes per hour holding steady through the shift">
+                    <path class="trend-grid" d="M0 30H600M0 60H600M0 90H600"/>
+                    <path class="trend-area" d="M0 120 L0 70 C60 40 90 52 140 48 S240 38 290 44 S380 50 430 42 S510 46 560 40 L560 120 Z"/>
+                    <path class="trend-line" d="M0 70 C60 40 90 52 140 48 S240 38 290 44 S380 50 430 42 S510 46 560 40"/>
+                    <circle cx="560" cy="40" r="5" class="trend-dot"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- What-ifs -->
+            <div class="panel" role="tabpanel" id="panel-whatif" aria-labelledby="tab-whatif" hidden>
+              <div class="whatif">
+                <h4>Extra totes per shift, against today's operation <span class="m-sub">average of 5 repeats</span></h4>
+                <ol class="rank">
+                  <li><span class="r-name">Two more robots and a 2nd charger</span><span class="r-bar"><b style="width:100%"></b></span><span class="r-val">+680</span></li>
+                  <li><span class="r-name">Move the drop station 10 m closer</span><span class="r-bar"><b style="width:68.7%"></b></span><span class="r-val">+467</span></li>
+                  <li><span class="r-name">Two more robots on duty</span><span class="r-bar"><b style="width:36.5%"></b></span><span class="r-val">+248</span></li>
+                  <li><span class="r-name">One more robot on duty</span><span class="r-bar"><b style="width:29.6%"></b></span><span class="r-val">+201</span></li>
+                  <li><span class="r-name">A spare robot</span><span class="r-bar"><b style="width:8.8%"></b></span><span class="r-val">+60</span></li>
+                  <li><span class="r-name">A 2nd charger</span><span class="r-bar"><b style="width:2.7%"></b></span><span class="r-val">+19</span></li>
+                  <li class="r-out"><span class="r-name">A 3rd pick slot</span><span class="r-bar"><b style="width:0"></b></span><span class="r-val">loses money</span></li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="app-foot">ROIBOT.us · Demo warehouse (example) · Simulated results, not measurements</div>
+          </div>
+          <p class="visual-note center">Views recreated for this page from TwinForge's demo scenario. Live walkthroughs on request.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="section results" id="results" aria-labelledby="results-title">
+      <div class="wrap results-grid">
+        <div>
+          <p class="kicker kicker-light">What a study shows</p>
+          <h2 id="results-title">The obvious fix is not always the one that pays.</h2>
+          <p class="section-lede light">On our demo warehouse of six robots, the simulation turned up answers a spreadsheet would miss.</p>
+          <ul class="insights">
+            <li><strong>Fix where the time goes.</strong> Moving the drop station 10 m closer adds about 25 times more totes than a 2nd charger, because driving is most of the fleet's time.</li>
+            <li><strong>More robots only pay while the charger keeps up.</strong> Two more robots add 248 totes a shift; with a 2nd charger, 680.</li>
+            <li><strong>A spare robot is insurance.</strong> It pays back in 28.5 months, inside three years, but only just.</li>
+            <li><strong>Some options lose money.</strong> A 3rd pick slot needs people and fixes nothing that limits the run.</li>
+          </ul>
+          <p class="fine light">Example figures from our demo scenario, averaged over 5 repeats, with an assumed value per tote and an example price list. A real study uses your quotes and your data.</p>
+        </div>
+        <div class="case-card">
+          <p class="case-q">Does a second charger pay off for six robots?</p>
+          <dl class="case-stats">
             <div><dt>Added value a year</dt><dd>$5,812</dd></div>
             <div><dt>Net return over three years</dt><dd>$7,538</dd></div>
-            <div class="stat-hot"><dt>Paid back in</dt><dd>19.6 months</dd></div>
+            <div class="hot"><dt>Paid back in</dt><dd>19.6 months</dd></div>
           </dl>
+          <div class="case-gauge" aria-hidden="true">
+            <span class="g-track"><span class="g-fill" style="width:54.4%"></span></span>
+            <span class="g-labels"><span>0</span><span>18 mo</span><span>36 mo</span></span>
+          </div>
+          <p class="case-foot">Demo scenario, example prices. Simulated results, not measurements.</p>
         </div>
       </div>
     </section>
 
-    <section id="who" class="who wrap">
-      <h2>Built for everyone who signs off on a robot</h2>
-      <div class="cards">
-        <article class="card card-a">
-          <h3>Warehouse operators</h3>
-          <p>Find the change that pays before you buy it: more robots, a spare, another charger, a shorter route.</p>
-        </article>
-        <article class="card card-b">
-          <h3>Robot makers</h3>
-          <p>Show a buyer that the throughput you quote holds on their own floor, and close with a payback they can check.</p>
-        </article>
-        <article class="card card-c">
-          <h3>Integrators and partners</h3>
-          <p>Model your equipment as a Pack with our SDK, and reuse it from one customer site to the next.</p>
-        </article>
-      </div>
-
-      <div class="trust">
-        <h3>Numbers you can take to your CFO</h3>
-        <ul>
-          <li>Every result shows how it was worked out, from the change to the dollars.</li>
-          <li>Run it again and you get the same answer.</li>
-          <li>Simulated results are always labeled as simulated.</li>
-          <li>Every assumption, like a price or a repair time, is marked as one until you replace it with your own.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="today" class="today">
+    <!-- SOLUTIONS -->
+    <section class="section solutions" id="solutions" aria-labelledby="sol-title">
       <div class="wrap">
-        <h2>What you get today</h2>
-        <p class="today-lede">TwinForge, our simulation engine, already runs the whole loop on a demo warehouse: a change goes in, a ranked payback comes out.</p>
-        <ul class="features">
-          <li><h3>Paybacks, ranked</h3><p>Every change scored by your business case: added value, net return, break-even and payback time.</p></li>
-          <li><h3>Ideas to try</h3><p>Name what you're allowed to change, and TwinForge suggests the what-ifs worth running.</p></li>
-          <li><h3>A run you can watch</h3><p>The floor in 3D, your targets on a dashboard, and the trends behind them, all on one clock.</p></li>
-          <li><h3>Side by side</h3><p>Each change plays next to today's operation, so you see where the time is won or lost.</p></li>
-          <li><h3>Real-world wrinkles</h3><p>Charging, breakdowns, repairs, spare robots and shifts are part of the model, not left out.</p></li>
-          <li><h3>Answers you can repeat</h3><p>Each result is run on several random days and shows the spread, and the same run gives the same answer.</p></li>
-        </ul>
-        <p class="today-foot">Warehouses with autonomous mobile robots come first. Industry know-how lives in separate Packs, so the engine itself isn't tied to one industry.</p>
+        <div class="section-head">
+          <p class="kicker">Solutions</p>
+          <h2 id="sol-title">Built for everyone who signs off on a robot.</h2>
+        </div>
+        <div class="sol-grid">
+          <article class="sol">
+            <div class="sol-art" aria-hidden="true">
+              <svg viewBox="0 0 240 120"><rect x="20" y="26" width="200" height="12" rx="2" class="a-rack"/><rect x="20" y="58" width="200" height="12" rx="2" class="a-rack"/><path d="M20 102h200" class="a-lane"/><g class="a-bot"><rect x="56" y="80" width="50" height="18" rx="5"/><rect x="66" y="70" width="30" height="11" rx="2" class="a-tote"/></g><g class="a-bot"><rect x="150" y="80" width="50" height="18" rx="5"/></g></svg>
+            </div>
+            <h3>Warehouse operators</h3>
+            <p>Find the change that pays before you commit: more robots, a spare, another charger, a shorter route or a new shift pattern.</p>
+            <ul class="ticks"><li>Size the fleet for your peak</li><li>Find what really limits throughput</li><li>Bring a payback to the budget meeting</li></ul>
+          </article>
+          <article class="sol">
+            <div class="sol-art" aria-hidden="true">
+              <svg viewBox="0 0 240 120"><path d="M20 102h200" class="a-lane"/><g class="a-bot"><rect x="70" y="50" width="100" height="38" rx="10"/><rect x="92" y="32" width="56" height="19" rx="4" class="a-tote"/><circle cx="94" cy="92" r="8" class="a-wheel"/><circle cx="146" cy="92" r="8" class="a-wheel"/><rect x="112" y="62" width="16" height="6" rx="3" class="a-led"/></g></svg>
+            </div>
+            <h3>AMR makers</h3>
+            <p>Show a buyer that the throughput you quote holds on their own floor, and close the deal with a payback they can check.</p>
+            <ul class="ticks"><li>Pre-sales studies on the buyer's layout</li><li>Fleet sizing you can defend</li><li>Results labeled and repeatable</li></ul>
+          </article>
+          <article class="sol">
+            <div class="sol-art" aria-hidden="true">
+              <svg viewBox="0 0 240 120"><rect x="24" y="22" width="60" height="76" rx="8" class="a-pack"/><rect x="94" y="22" width="60" height="76" rx="8" class="a-pack a-pack-2"/><rect x="164" y="22" width="52" height="76" rx="8" class="a-pack a-pack-3"/><path d="M38 44h32M38 56h22M108 44h32M108 56h22M178 44h24M178 56h16" class="a-lines"/></svg>
+            </div>
+            <h3>Integrators and partners</h3>
+            <p>Model your equipment once as a Pack with our SDK, then reuse it from one customer site to the next.</p>
+            <ul class="ticks"><li>Your behaviors, your parameters</li><li>Tested on its own, outside the engine</li><li>Reusable across sites</li></ul>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="contact" class="cta">
-      <div class="wrap cta-row">
+    <!-- TRUST -->
+    <section class="section trust" aria-labelledby="trust-title">
+      <div class="wrap trust-grid">
         <div>
-          <h2>See your fleet's payback.</h2>
-          <p>Tell us about your site, your robots and the change you're weighing, and we'll walk you through a run. Investors, we'd be glad to talk too.</p>
+          <p class="kicker">Why teams trust the numbers</p>
+          <h2 id="trust-title">Numbers you can take to your CFO.</h2>
+          <p class="section-lede">A return is only useful if people believe it. Every result in TwinForge can be traced, repeated and challenged.</p>
         </div>
-        <div class="cta-box">
-          <a class="btn btn-tape btn-big" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo">Email contact@roibot.us</a>
-          <p class="small">We reply within one business day.</p>
+        <ul class="trust-list">
+          <li><h3>Traceable</h3><p>Every result shows how it was worked out, step by step, from the change to the dollars.</p></li>
+          <li><h3>Repeatable</h3><p>Run it again and you get the same answer. Each change is tested on several random days and shows the spread.</p></li>
+          <li><h3>Honest</h3><p>Simulated results are always labeled as simulated, and every assumption is marked until you replace it with your own.</p></li>
+          <li><h3>Grounded</h3><p>Charging, breakdowns, repairs, spare robots and shifts are part of the model, not left out.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- COMPANY -->
+    <section class="section company" id="company" aria-labelledby="co-title">
+      <div class="wrap company-grid">
+        <div>
+          <p class="kicker">Company</p>
+          <h2 id="co-title">Where ROIBOT.us is today.</h2>
+          <p class="section-lede">We are building TwinForge, a simulation engine that answers the money question about robot operations. Warehouses with autonomous mobile robots come first.</p>
+        </div>
+        <ul class="today">
+          <li><span class="today-tag">Working today</span>The full loop on a demo warehouse: a change goes in, a ranked payback comes out.</li>
+          <li><span class="today-tag">Working today</span>A run page with a 3D floor, a dashboard and trends, all on one clock.</li>
+          <li><span class="today-tag">Working today</span>Suggested what-ifs: name what you may change, and TwinForge proposes what to test.</li>
+          <li><span class="today-tag tag-design">By design</span>Industry know-how lives in separate Packs, so the engine is not tied to one industry.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="contact" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <div>
+          <h2 id="cta-title">See your fleet's payback.</h2>
+          <p>Tell us about your site, your robots and the change you are weighing, and we will walk you through a run. Investors and partners, we would be glad to talk too.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo">Book a demo</a>
+          <a class="cta-mail" href="mailto:contact@roibot.us">contact@roibot.us</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-row">
-      <span class="wordmark wordmark-small">ROIBOT<span>.us</span></span>
-      <span>Return on investment for bot operations</span>
+    <div class="wrap footer-grid">
+      <div class="f-brand">
+        <a class="brand" href="#top" aria-label="ROIBOT.us home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="28" height="15" rx="4"/><circle cx="9" cy="26" r="3"/><circle cx="23" cy="26" r="3"/><rect x="11" y="4" width="10" height="6" rx="2"/></svg>
+          <span>ROIBOT<em>.us</em></span>
+        </a>
+        <p>Simulation that shows which robot investment pays off.</p>
+      </div>
+      <nav class="f-col" aria-label="Product links"><h4>Product</h4><a href="#platform">Platform</a><a href="#product">Run page</a><a href="#results">Results</a></nav>
+      <nav class="f-col" aria-label="Solutions links"><h4>Solutions</h4><a href="#solutions">Operators</a><a href="#solutions">AMR makers</a><a href="#solutions">Integrators</a></nav>
+      <nav class="f-col" aria-label="Company links"><h4>Company</h4><a href="#company">About</a><a href="#contact">Contact</a><a href="mailto:contact@roibot.us">contact@roibot.us</a></nav>
+    </div>
+    <div class="wrap footer-base">
       <span>© 2026 ROIBOT.us</span>
+      <span>Figures on this page come from a demo scenario and are simulated, not measured.</span>
     </div>
   </footer>
 
-  <script src="assets/floor.js" defer></script>
+  <script src="assets/site.js" defer></script>
+  <script src="assets/vendor/three.min.js" defer></script>
+  <script src="assets/hero3d.js" defer></script>
 </body>
 </html>
