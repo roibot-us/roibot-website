@@ -16,9 +16,7 @@ assets/favicon.svg  the tab icon
 python3 -m http.server 8000    # then open http://localhost:8000
 ```
 
-## Where the words come from
+## About the figures
 
-Every claim on the page is taken from the TwinForge and amr_demo repositories (README, CHARTER,
-ROI and ARCHITECTURE docs). The what-if figures are the demo scenario's example figures, and the
-page labels them as examples. Before going live, check that nothing on the page is still
-confidential, since those repositories are marked "not for distribution".
+The payback figures on the page are example figures from a demo scenario, and the page labels
+them as examples.
