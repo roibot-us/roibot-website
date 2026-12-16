@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROIBOT.us: know the return before you buy the robots</title>
+  <meta name="claude:search" content="Marketing website for ROIBOT.us and its TwinForge simulation engine for warehouse robot fleets. A bold one-page site with a cobalt hero, a tilted animated warehouse floor with a live value counter, a payback example, audiences, a what-works-today section and a contact band. Cobalt blue, floor-tape yellow and white.">
+  <meta name="description" content="ROIBOT.us builds a working model of your robot operation, tries every change you are weighing, and shows which one pays off before you spend on it.">
+  <meta property="og:title" content="ROIBOT.us: know the return before you buy the robots">
+  <meta property="og:description" content="Simulation for warehouse robot fleets that ranks every change by the money it makes you.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.roibot.us/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@roibot_us">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="/" aria-label="ROIBOT.us home">ROIBOT<span>.us</span></a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="#payback">Payback</a></li>
+          <li><a href="#who">Who it's for</a></li>
+          <li><a href="#today">Today</a></li>
+          <li><a class="nav-cta" href="#contact">Book a demo</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <h1>Know the return before you buy the robots.</h1>
+          <p class="lede">ROIBOT.us builds a working model of your robot operation, tries every change you're weighing, and shows which one pays off, in dollars, before you spend a cent on it.</p>
+          <div class="actions">
+            <a class="btn btn-tape" href="#contact">Book a demo</a>
+            <a class="btn btn-ghost" href="#payback">See how it pays</a>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="tilt">
+            <svg id="floor-svg" viewBox="0 0 720 440" role="img" aria-labelledby="floor-title floor-desc">
+              <title id="floor-title">A warehouse floor seen from above, with robots at work</title>
+              <desc id="floor-desc">Six robots carry totes from a pick station to a drop station and stop at a charger when their battery runs low. A counter beside the floor adds up the totes delivered and what they are worth.</desc>
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M40 0H0V40" fill="none" class="grid-line"/>
+                </pattern>
+              </defs>
+              <rect width="720" height="440" class="slab"/>
+              <rect width="720" height="440" fill="url(#grid)"/>
+              <path class="tape" d="M160 280 H560"/>
+              <path class="tape tape-thin" d="M560 280 L560 180 L360 120 L160 180 L160 280"/>
+              <path class="tape tape-thin" d="M90 100 L160 180"/>
+              <g class="area"><rect x="40" y="70" width="100" height="60"/><text x="90" y="62">Staging</text></g>
+              <g class="area"><rect x="580" y="70" width="100" height="60"/><text x="630" y="62">Repair</text></g>
+              <g class="station"><rect x="125" y="292" width="70" height="34"/><text x="160" y="350">Pick</text></g>
+              <g class="station"><rect x="535" y="292" width="50" height="34"/><text x="560" y="350">Drop</text></g>
+              <g class="station station-charger"><rect x="340" y="84" width="40" height="28"/><text x="360" y="76">Charger</text></g>
+              <g id="robots"></g>
+            </svg>
+          </div>
+
+          <div class="chip chip-live">
+            <span class="chip-label">Totes delivered</span>
+            <span class="chip-num" id="totes">0</span>
+            <span class="chip-label">Value so far</span>
+            <span class="chip-num chip-money" id="value">$0.00</span>
+          </div>
+          <div class="chip chip-pay">
+            <span class="chip-big">19.6 months</span>
+            <span class="chip-label">payback on a second charger</span>
+          </div>
+          <p class="stage-note">Demo site, example prices</p>
+        </div>
+      </div>
+      <div class="tape-edge" aria-hidden="true"></div>
+    </section>
+
+    <section class="problem wrap">
+      <h2>Robot fleets get bought on promises.</h2>
+      <div class="pains">
+        <p><strong>Vendors quote throughput.</strong> Nobody can say whether your site will hit it.</p>
+        <p><strong>Operators guess.</strong> More robots, another charger or a new layout? Each one is a bet.</p>
+        <p><strong>Finance waits.</strong> The payback shows up months after the money is spent.</p>
+      </div>
+      <p class="answer">ROIBOT.us answers the money question first, on a copy of your operation, so the bet becomes a decision.</p>
+    </section>
+
+    <section id="payback" class="payback">
+      <div class="wrap">
+        <h2>From "what if" to "here's the return" in three steps</h2>
+        <ol class="steps">
+          <li>
+            <h3>Tell us what success looks like</h3>
+            <p>The targets you agreed with your customer, what a delivery is worth to you, and the changes on the table.</p>
+          </li>
+          <li>
+            <h3>We act out your site</h3>
+            <p>Your robots, stations, chargers and shifts, run a whole shift in seconds, many times over, with each change and without it.</p>
+          </li>
+          <li>
+            <h3>You get the winner, in dollars</h3>
+            <p>Every option ranked by the return it makes, with a replay to watch and every step of the math on the page.</p>
+          </li>
+        </ol>
+
+        <div class="case">
+          <div class="case-text">
+            <h3>Does a second charger pay off for six robots?</h3>
+            <p>On our demo site, one more charger slot lifts output from 1,934 to 1,946 totes a shift. Small on the floor, real on the books.</p>
+            <p class="fine">Example figures from our demo, with an assumed value per tote and an assumed price list. A real study uses your quotes and your data.</p>
+          </div>
+          <dl class="stats">
+            <div><dt>Added value a year</dt><dd>$5,812</dd></div>
+            <div><dt>Net return over three years</dt><dd>$7,538</dd></div>
+            <div class="stat-hot"><dt>Paid back in</dt><dd>19.6 months</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="who" class="who wrap">
+      <h2>Built for everyone who signs off on a robot</h2>
+      <div class="cards">
+        <article class="card card-a">
+          <h3>Warehouse operators</h3>
+          <p>Find the change that pays before you buy it: more robots, a spare, another charger, a shorter route.</p>
+        </article>
+        <article class="card card-b">
+          <h3>Robot makers</h3>
+          <p>Show a buyer that the throughput you quote holds on their own floor, and close with a payback they can check.</p>
+        </article>
+        <article class="card card-c">
+          <h3>Integrators and partners</h3>
+          <p>Model your equipment as a Pack with our SDK, and reuse it from one customer site to the next.</p>
+        </article>
+      </div>
+
+      <div class="trust">
+        <h3>Numbers you can take to your CFO</h3>
+        <ul>
+          <li>Every result shows how it was worked out, from the change to the dollars.</li>
+          <li>Run it again and you get the same answer.</li>
+          <li>Simulated results are always labeled as simulated.</li>
+          <li>Every assumption, like a price or a repair time, is marked as one until you replace it with your own.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="today" class="today">
+      <div class="wrap">
+        <h2>What you get today</h2>
+        <p class="today-lede">TwinForge, our simulation engine, already runs the whole loop on a demo warehouse: a change goes in, a ranked payback comes out.</p>
+        <ul class="features">
+          <li><h3>Paybacks, ranked</h3><p>Every change scored by your business case: added value, net return, break-even and payback time.</p></li>
+          <li><h3>Ideas to try</h3><p>Name what you're allowed to change, and TwinForge suggests the what-ifs worth running.</p></li>
+          <li><h3>A run you can watch</h3><p>The floor in 3D, your targets on a dashboard, and the trends behind them, all on one clock.</p></li>
+          <li><h3>Side by side</h3><p>Each change plays next to today's operation, so you see where the time is won or lost.</p></li>
+          <li><h3>Real-world wrinkles</h3><p>Charging, breakdowns, repairs, spare robots and shifts are part of the model, not left out.</p></li>
+          <li><h3>Answers you can repeat</h3><p>Each result is run on several random days and shows the spread, and the same run gives the same answer.</p></li>
+        </ul>
+        <p class="today-foot">Warehouses with autonomous mobile robots come first. Industry know-how lives in separate Packs, so the engine itself isn't tied to one industry.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="cta">
+      <div class="wrap cta-row">
+        <div>
+          <h2>See your fleet's payback.</h2>
+          <p>Tell us about your site, your robots and the change you're weighing, and we'll walk you through a run. Investors, we'd be glad to talk too.</p>
+        </div>
+        <div class="cta-box">
+          <a class="btn btn-tape btn-big" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo">Email contact@roibot.us</a>
+          <p class="small">We reply within one business day.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span class="wordmark wordmark-small">ROIBOT<span>.us</span></span>
+      <span>Return on investment for bot operations</span>
+      <span>© 2026 ROIBOT.us</span>
+    </div>
+  </footer>
+
+  <script src="assets/floor.js" defer></script>
+</body>
+</html>
