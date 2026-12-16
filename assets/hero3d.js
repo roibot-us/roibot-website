@@ -37,14 +37,14 @@
   sc.left = -18; sc.right = 18; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 60;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
-  var rim = new THREE.PointLight(0x3be0cd, 0.6, 40);
+  var rim = new THREE.PointLight(0x8fb0ff, 0.6, 40);
   rim.position.set(14, 6, -10);
   scene.add(rim);
 
   /* ---------- Floor ---------- */
   var floor = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 30),
-    new THREE.MeshStandardMaterial({ color: 0x111c31, roughness: 0.95, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({ color: 0x0e1830, roughness: 0.95, metalness: 0.05 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -96,7 +96,7 @@
   var toteMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
   var toteSlots = rackRows.length * LEVELS.length * bays * 2;
   var totes = new THREE.InstancedMesh(toteGeo, toteMat, toteSlots);
-  var tonePalette = [0x19c3b1, 0x2f7df6, 0x4f6b99, 0x8aa2c8, 0xf5b83d, 0x19c3b1, 0x4f6b99];
+  var tonePalette = [0x2563eb, 0x2f7df6, 0x4f6b99, 0x8aa2c8, 0xf5b83d, 0x2563eb, 0x4f6b99];
 
   var m = new THREE.Matrix4(), col = new THREE.Color();
   var ui = 0, bi = 0, si = 0, ti = 0, seed = 7;
@@ -149,14 +149,14 @@
     var top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 3.3), new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.25, roughness: 0.5 }));
     top.position.y = 0.93; g.add(top);
     for (var i = 0; i < 3; i++) {
-      var t = new THREE.Mesh(toteGeo, new THREE.MeshStandardMaterial({ color: i === 1 ? 0x19c3b1 : 0x4f6b99, roughness: 0.6 }));
+      var t = new THREE.Mesh(toteGeo, new THREE.MeshStandardMaterial({ color: i === 1 ? 0x2563eb : 0x4f6b99, roughness: 0.6 }));
       t.position.set(0, 1.15, -1 + i); t.rotation.y = Math.PI / 2; t.castShadow = true; g.add(t);
     }
     g.position.set(x, 0, z);
     scene.add(g);
   }
   station(-X - 1.9, 0, 0x2f7df6);  pad(-X, 0, 2.2, 3.4, 0x2f7df6);   // pick
-  station(X + 1.9, 0, 0x19c3b1);   pad(X, 0, 2.2, 3.4, 0x19c3b1);    // drop
+  station(X + 1.9, 0, 0x2563eb);   pad(X, 0, 2.2, 3.4, 0x2563eb);    // drop
 
   // Charger
   var CHG = { x: 0, z: Z + 2.3 };
@@ -170,7 +170,7 @@
   pad(CHG.x, CHG.z, 2.0, 2.0, 0x4ade80);
 
   /* ---------- Robots ---------- */
-  var COLORS = { move: 0x3be0cd, work: 0xa78bfa, wait: 0xf5b83d, chg: 0x4ade80 };
+  var COLORS = { move: 0x8fb0ff, work: 0xa78bfa, wait: 0xf5b83d, chg: 0x4ade80 };
   var bodyMat = new THREE.MeshStandardMaterial({ color: 0xdfe6f2, roughness: 0.45, metalness: 0.25 });
   var deckMat = new THREE.MeshStandardMaterial({ color: 0x2b3a55, roughness: 0.6, metalness: 0.3 });
   var lidarMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.3, metalness: 0.6 });
@@ -187,7 +187,7 @@
     var ledMat = new THREE.MeshBasicMaterial({ color: COLORS.move });
     var led = new THREE.Mesh(ledGeo, ledMat); led.position.y = 0.2; g.add(led);
     var lidar = new THREE.Mesh(lidarGeo, lidarMat); lidar.position.set(0.5, 0.5, 0); g.add(lidar);
-    var tote = new THREE.Mesh(carryGeo, new THREE.MeshStandardMaterial({ color: 0x19c3b1, roughness: 0.55 }));
+    var tote = new THREE.Mesh(carryGeo, new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 }));
     tote.position.y = 0.65; tote.rotation.y = Math.PI / 2; tote.castShadow = true; g.add(tote);
     scene.add(g);
     return { g: g, led: ledMat, tote: tote };
@@ -275,11 +275,11 @@
     camera.updateProjectionMatrix();
   }
 
-  var R = 27, BASE = 0.55;
+  var R = 31, BASE = 0.55;
   function aim(t) {
     var a = BASE + Math.sin(t * 0.06) * 0.32;
-    camera.position.set(Math.sin(a) * R, 17.5, Math.cos(a) * R);
-    camera.lookAt(0, 0, 0.6);
+    camera.position.set(Math.sin(a) * R, 19, Math.cos(a) * R);
+    camera.lookAt(Math.sin(a) * 3.2, 0, Math.cos(a) * 3.2);
   }
 
   var running = false, visible = true, last = 0, clock = 0;
