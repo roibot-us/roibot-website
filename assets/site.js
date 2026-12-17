@@ -66,7 +66,7 @@
   /* ---------- Floor view: robots on a one-way loop, staff at pick and drop ---------- */
   var botsGroup = document.getElementById("floor-bots");
   var floorPanel = document.getElementById("panel-floor");
-  if (botsGroup && floorPanel && !reduceMotion) {
+  if (botsGroup && floorPanel) {
     // One-way loop: Pick (150,210) east to Drop (650,210), down, west past the charger, up.
     var SEG = [[150, 210, 650, 210], [650, 210, 650, 392], [650, 392, 150, 392], [150, 392, 150, 210]];
     var P = 0;
@@ -183,9 +183,18 @@
       });
     }
 
-    var floorVisible = true, last = 0;
+    var floorVisible = true, last = 0, playing = true;
+    var playBtn = document.getElementById("floor-play");
+    if (playBtn) {
+      playBtn.hidden = false;
+      playBtn.addEventListener("click", function () {
+        playing = !playing;
+        playBtn.textContent = playing ? "Pause" : "Play";
+        playBtn.setAttribute("aria-pressed", playing ? "false" : "true");
+      });
+    }
     function tick(t) {
-      if (!floorPanel.hidden && floorVisible) {
+      if (playing && !floorPanel.hidden && floorVisible) {
         var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
         step(dt, t);
       }
@@ -198,6 +207,35 @@
       }).observe(floorPanel);
     }
     requestAnimationFrame(tick);
+  }
+
+  /* ---------- Book a demo: a dialog that works with or without an email app ---------- */
+  var dlg = document.getElementById("demo-dlg");
+  var demoLinks = document.querySelectorAll("a[data-demo]");
+  if (dlg && typeof dlg.showModal === "function" && demoLinks.length) {
+    var ADDR = "contact@roibot.us";
+    var SUBJ = "ROIBOT.us demo request";
+    var BODY = "Hi ROIBOT.us team,\n\nI'd like to book a demo.\n\nCompany:\nRobots and site:\nWhat we're weighing:\n";
+    var enc = encodeURIComponent;
+    document.getElementById("demo-gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + enc(ADDR) + "&su=" + enc(SUBJ) + "&body=" + enc(BODY);
+    document.getElementById("demo-outlook").href = "https://outlook.office.com/mail/deeplink/compose?to=" + enc(ADDR) + "&subject=" + enc(SUBJ) + "&body=" + enc(BODY);
+    document.getElementById("demo-app").href = "mailto:" + ADDR + "?subject=" + enc(SUBJ) + "&body=" + enc(BODY);
+    Array.prototype.forEach.call(demoLinks, function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); dlg.showModal(); });
+    });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    var copyBtn = document.getElementById("demo-copy");
+    copyBtn.addEventListener("click", function () {
+      function done(ok) { copyBtn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { copyBtn.textContent = "Copy address"; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ADDR).then(function () { done(true); }, function () { done(false); });
+      } else {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById("demo-addr"));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        var ok = false; try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        done(ok);
+      }
+    });
   }
 
   /* ---------- Reveal sections as they scroll in ---------- */

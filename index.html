@@ -37,7 +37,7 @@
           <li><a href="#company">Company</a></li>
         </ul>
       </nav>
-      <a class="btn btn-primary btn-sm" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
+      <a class="btn btn-primary btn-sm" data-demo href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
     </div>
   </header>
 
@@ -56,7 +56,7 @@
           <h1 id="hero-title">Know the return before you buy the robots.</h1>
           <p class="lede">ROIBOT.us builds a working model of your robot operation, simulates every change you are weighing, and ranks each one by the money it makes you. Decide with evidence, not vendor promises.</p>
           <div class="actions">
-            <a class="btn btn-primary btn-lg" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
+            <a class="btn btn-primary btn-lg" data-demo href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
             <a class="btn btn-ghost btn-lg" href="#product">See the product <span aria-hidden="true">&rarr;</span></a>
           </div>
           <ul class="hero-proof">
@@ -199,6 +199,7 @@
             <!-- Floor -->
             <div class="panel" role="tabpanel" id="panel-floor" aria-labelledby="tab-floor">
               <div class="floor-wrap">
+                <button class="floor-play" type="button" id="floor-play" aria-pressed="false" hidden>Pause</button>
                 <svg class="floor" viewBox="0 0 800 440" role="img" aria-labelledby="fl-t">
                   <title id="fl-t">Top view of the demo floor: storage racks, a pick station and a drop station with staff, a charger, and robots on a one-way loop, coloured by what they are doing</title>
                   <defs>
@@ -451,7 +452,7 @@
           <p>Tell us about your site, your robots and the change you are weighing, and we will walk you through a run. Investors and partners, we would be glad to talk too.</p>
         </div>
         <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
+          <a class="btn btn-primary btn-lg" data-demo href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
           <a class="cta-mail" href="mailto:contact@roibot.us">contact@roibot.us</a>
         </div>
       </div>
@@ -476,6 +477,22 @@
       <span>Figures on this page come from a demo scenario and are simulated, not measured.</span>
     </div>
   </footer>
+
+  <dialog class="demo-dlg" id="demo-dlg" aria-labelledby="demo-t">
+    <form method="dialog" class="demo-x-form"><button class="demo-x" type="submit" aria-label="Close">&times;</button></form>
+    <h2 id="demo-t">Book a demo</h2>
+    <p>Email us with a few lines about your site and robots, and we will set up a time.</p>
+    <div class="demo-addr">
+      <span id="demo-addr">contact@roibot.us</span>
+      <button class="btn btn-ghost btn-sm" type="button" id="demo-copy">Copy address</button>
+    </div>
+    <p class="demo-lead">Or start the email in:</p>
+    <div class="demo-opts">
+      <a class="btn btn-primary btn-sm" id="demo-gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=contact%40roibot.us">Gmail</a>
+      <a class="btn btn-primary btn-sm" id="demo-outlook" target="_blank" rel="noopener" href="https://outlook.office.com/mail/deeplink/compose?to=contact%40roibot.us">Outlook</a>
+      <a class="btn btn-ghost btn-sm" id="demo-app" href="mailto:contact@roibot.us">My email app</a>
+    </div>
+  </dialog>
 
   <script src="assets/site.js" defer></script>
 </body>
