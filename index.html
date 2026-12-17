@@ -9,12 +9,14 @@
   <meta property="og:description" content="A digital twin for warehouse robot fleets that simulates every change and ranks it by payback.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.roibot.us/">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://www.roibot.us/assets/img/hero-og.jpg">
   <meta name="theme-color" content="#0a1020">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/img/hero-floor.webp" imagesrcset="assets/img/hero-floor-1200.webp 1200w, assets/img/hero-floor.webp 2400w" imagesizes="100vw">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -43,60 +45,57 @@
 
     <!-- HERO -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-media" aria-hidden="true">
+        <img src="assets/img/hero-floor.webp" srcset="assets/img/hero-floor-1200.webp 1200w, assets/img/hero-floor.webp 2400w" sizes="100vw" width="2400" height="1350" alt="" fetchpriority="high" decoding="async">
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow"><span class="dot"></span> Digital twin for warehouse robot fleets</p>
-          <h1 id="hero-title">Know the return<br>before you buy the robots.</h1>
+          <h1 id="hero-title">Know the return before you buy the robots.</h1>
           <p class="lede">ROIBOT.us builds a working model of your robot operation, simulates every change you are weighing, and ranks each one by the money it makes you. Decide with evidence, not vendor promises.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#contact">Book a demo</a>
-            <a class="btn btn-ghost" href="#product">See the product <span aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-primary btn-lg" href="#contact">Book a demo</a>
+            <a class="btn btn-ghost btn-lg" href="#product">See the product <span aria-hidden="true">&rarr;</span></a>
           </div>
-          <ul class="hero-points">
-            <li>Whole shifts simulated in seconds</li>
-            <li>Every change ranked by payback</li>
-            <li>Every number traceable</li>
+          <ul class="hero-proof">
+            <li><strong>Seconds</strong><span>to simulate a whole shift</span></li>
+            <li><strong>Payback</strong><span>ranked for every change</span></li>
+            <li><strong>Traceable</strong><span>every number in the result</span></li>
           </ul>
         </div>
 
-        <div class="hero-visual">
-          <div class="twin-frame">
-            <div class="twin-bar">
-              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="twin-title">TwinForge · Floor · Demo warehouse</span>
-              <span class="live"><span class="dot"></span> Simulating</span>
-            </div>
-            <div class="twin-stage" id="twin">
-              <canvas id="twin-canvas" role="img" aria-label="A 3D warehouse with autonomous mobile robots carrying totes between racks, a pick station, a drop station and a charger"></canvas>
-            </div>
-            <div class="twin-hud">
-              <div class="hud-card">
-                <span class="hud-label">Totes delivered</span>
-                <span class="hud-num" id="hud-totes">0</span>
-              </div>
-              <div class="hud-card">
-                <span class="hud-label">Robots on duty</span>
-                <span class="hud-num">6</span>
-              </div>
-              <div class="hud-card hud-accent">
-                <span class="hud-label">2nd charger payback</span>
-                <span class="hud-num">19.6 mo</span>
-              </div>
-            </div>
+        <aside class="hero-card" aria-label="Example result from our demo scenario">
+          <div class="hc-head">
+            <span class="hc-kicker">What-if ranking</span>
+            <span class="hc-tag">Demo warehouse</span>
           </div>
-          <p class="visual-note">3D scene for illustration. Payback from our demo scenario with example prices.</p>
-        </div>
+          <p class="hc-title">Extra totes per shift, by change</p>
+          <ol class="hc-rank">
+            <li><span class="hc-name">Two more robots and a 2nd charger</span><span class="hc-val">+680</span><span class="hc-bar"><b style="width:100%"></b></span></li>
+            <li><span class="hc-name">Move the drop station 10 m closer</span><span class="hc-val">+467</span><span class="hc-bar"><b style="width:68.7%"></b></span></li>
+            <li><span class="hc-name">Two more robots on duty</span><span class="hc-val">+248</span><span class="hc-bar"><b style="width:36.5%"></b></span></li>
+          </ol>
+          <div class="hc-pay">
+            <span>A 2nd charger alone pays back in</span>
+            <strong>19.6 months</strong>
+          </div>
+          <p class="hc-foot">Example figures from our demo scenario with example prices.</p>
+        </aside>
       </div>
 
-      <div class="wrap built-for">
-        <span class="built-label">Built for</span>
-        <ul>
-          <li>Warehouse operators</li>
-          <li>AMR makers</li>
-          <li>System integrators</li>
-          <li>Finance and investment teams</li>
-        </ul>
+      <div class="hero-base">
+        <div class="wrap built-for">
+          <span class="built-label">Built for</span>
+          <ul>
+            <li>Warehouse operators</li>
+            <li>AMR makers</li>
+            <li>System integrators</li>
+            <li>Finance and investment teams</li>
+          </ul>
+          <span class="hero-credit">Background: 3D illustration</span>
+        </div>
       </div>
     </section>
 
@@ -462,7 +461,5 @@
   </footer>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/vendor/three.min.js" defer></script>
-  <script src="assets/hero3d.js" defer></script>
 </body>
 </html>

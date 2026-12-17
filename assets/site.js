@@ -122,13 +122,4 @@
       io.observe(el);
     });
   }
-
-  /* ---------- Hero counter API used by the 3D scene ---------- */
-  var hud = document.getElementById("hud-totes");
-  var totes = 0;
-  window.ROIBOT = window.ROIBOT || {};
-  window.ROIBOT.delivered = function () {
-    totes += 1;
-    if (hud) hud.textContent = totes.toLocaleString("en-US");
-  };
 })();

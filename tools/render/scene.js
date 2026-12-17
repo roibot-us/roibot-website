@@ -451,9 +451,61 @@
     camera.fov = 36; camera.position.set(4.6, 2.3, 7.0); camera.lookAt(-0.6, 0.6, 0.9);
   }
 
-  ({ aisle: shotAisle, studio: shotStudio, fleet: shotFleet, charge: shotCharge, station: shotStation }[SHOT])();
+  function shotHero() {
+    // Night-shift floor in the site's navy tones. Open floor on the left for the headline,
+    // racks, robots and glowing planned routes on the right.
+    scene.background = new THREE.Color(0x0b1747);
+    scene.fog = new THREE.Fog(lin(0x2b4683), 22, 70);
+    renderer.toneMappingExposure = 1.05;
+    floorPlane(400, 400, concrete("#2c3548", 8, 9000), 0xffffff, 0.35);
+    var grid = new THREE.GridHelper(120, 120, 0x2f6bff, 0x1d3466); grid.position.y = 0.006;
+    grid.material.transparent = true; grid.material.opacity = 0.22; scene.add(grid);
+    M.upright.color.copy(lin(0x2a4a8a)); M.beam.color.copy(lin(0xc0601f));
+    var levels = [0, 1.45, 2.9, 4.35];
+    var kind = function (li) { return li <= 1 ? "tote" : "pallet"; };
+    [-20, -14.5, -9, -3.5].forEach(function (z) {
+      rackRun(2, 2 + 2.7 * 9, z - 0.6, 1.1, levels, { kind: kind });
+      rackRun(2, 2 + 2.7 * 9, z + 0.6, 1.1, levels, { kind: kind });
+    });
+    flush();
+    var route = glow(0x2f6bff, 0.55), route2 = glow(0x4f7dff, 0.4);
+    // main cross aisle in front of the racks, and routes into each rack aisle
+    stripe(-14, 1.6, 30, 1.6, 0.07, route);
+    dashed(-14, 3.1, 30, 3.1, 0.05, 0.9, 0.9, route2);
+    [-17.25, -11.75, -6.25].forEach(function (z) { dashed(1.2, z, 26, z, 0.05, 0.7, 0.9, route2); });
+    [ -1.0 ].forEach(function () { stripe(-14, 4.6, 30, 4.6, 0.07, route); });
+    // planned path curving out of the open floor toward the racks
+    var pts = [[-12, 13], [-8, 11.5], [-4, 8.5], [-1.2, 5.2], [1.5, 3.1], [6, 3.1]];
+    for (var i = 0; i < pts.length - 1; i++) dashed(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 0.06, 0.45, 0.35, route);
+    amr({ x: 4.2, z: 3.1, ry: 0, load: "tote" });
+    amr({ x: 11, z: 1.6, ry: Math.PI, load: null });
+    amr({ x: 17.5, z: 3.1, ry: 0, load: "tote", toteColor: 0x3a4a66 });
+    amr({ x: 8.5, z: -6.25, ry: Math.PI, load: "tote" });
+    amr({ x: 14.5, z: -11.75, ry: 0, load: null, led: "amber" });
+    amr({ x: -1.8, z: 5.4, ry: -0.9, load: "tote" });
+    amr({ x: 5.2, z: -17.25, ry: 0, load: "tote", led: "green" });
+    amr({ x: 20, z: -6.25, ry: Math.PI, load: null });
+    amr({ x: 23, z: 4.6, ry: Math.PI, load: "tote" });
+    scene.add(new THREE.HemisphereLight(0x8aa6e6, 0x0a1020, 0.42));
+    sunLight(new THREE.Vector3(14, 26, 16), new THREE.Vector3(8, 0, -6), 28, 4096, 0.9, 0xe8efff);
+    [[6, 2], [14, 2], [22, 2], [8, -12], [18, -12], [-6, -4]].forEach(function (p) {
+      var pl = new THREE.PointLight(0xfff1dc, 1.1, 16, 2); pl.position.set(p[0], 7.5, p[1]); scene.add(pl);
+    });
+    camera.fov = 34; camera.position.set(-8, 8.6, 19.5); camera.lookAt(9, 0.4, -6);
+    camera.userData.shift = +(Q.get("shift") || 0.1);
+  }
+
+
+  ({ hero: shotHero, aisle: shotAisle, studio: shotStudio, fleet: shotFleet, charge: shotCharge, station: shotStation }[SHOT])();
   flush();
-  camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.aspect = W / H;
+  if (camera.userData.shift) {
+    // Lens shift: render the left part of a wider frame so the vanishing point sits right of centre
+    var FW = Math.round(W * (1 + 2 * camera.userData.shift));
+    camera.aspect = FW / H;
+    camera.setViewOffset(FW, H, 0, 0, W, H);
+  }
+  camera.updateProjectionMatrix();
   renderer.render(scene, camera);
   renderer.render(scene, camera);
   window.__done = true;
