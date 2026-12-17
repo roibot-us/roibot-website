@@ -209,33 +209,6 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- Book a demo: a dialog that works with or without an email app ---------- */
-  var dlg = document.getElementById("demo-dlg");
-  var demoLinks = document.querySelectorAll("a[data-demo]");
-  if (dlg && typeof dlg.showModal === "function" && demoLinks.length) {
-    var ADDR = "contact@roibot.us";
-    var SUBJ = "ROIBOT.us demo request";
-    var BODY = "Hi ROIBOT.us team,\n\nI'd like to book a demo.\n\nCompany:\nRobots and site:\nWhat we're weighing:\n";
-    var enc = encodeURIComponent;
-    document.getElementById("demo-app").href = "mailto:" + ADDR + "?subject=" + enc(SUBJ) + "&body=" + enc(BODY);
-    Array.prototype.forEach.call(demoLinks, function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); dlg.showModal(); });
-    });
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    var copyBtn = document.getElementById("demo-copy");
-    copyBtn.addEventListener("click", function () {
-      function done(ok) { copyBtn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { copyBtn.textContent = "Copy email"; }, 2000); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ADDR).then(function () { done(true); }, function () { done(false); });
-      } else {
-        var r = document.createRange(); r.selectNodeContents(document.getElementById("demo-addr"));
-        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-        var ok = false; try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-        done(ok);
-      }
-    });
-  }
-
   /* ---------- Reveal sections as they scroll in ---------- */
   if (!reduceMotion && "IntersectionObserver" in window) {
     var targets = document.querySelectorAll(".section-head, .pain, .pillar, .app, .case-card, .sol, .trust-list li, .today li");
