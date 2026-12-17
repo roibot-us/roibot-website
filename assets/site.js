@@ -63,44 +63,135 @@
     timeline.appendChild(frag);
   }
 
-  /* ---------- Floor view: robots drive the loop ---------- */
+  /* ---------- Floor view: robots on a one-way loop, staff at pick and drop ---------- */
   var botsGroup = document.getElementById("floor-bots");
   var floorPanel = document.getElementById("panel-floor");
   if (botsGroup && floorPanel && !reduceMotion) {
-    // Loop around the racks: rectangle from (150,50) to (650,350)
-    var L = { x0: 150, y0: 50, x1: 650, y1: 350 };
-    var W = L.x1 - L.x0, H = L.y1 - L.y0, P = 2 * (W + H);
+    // One-way loop: Pick (150,210) east to Drop (650,210), down, west past the charger, up.
+    var SEG = [[150, 210, 650, 210], [650, 210, 650, 392], [650, 392, 150, 392], [150, 392, 150, 210]];
+    var P = 0;
+    SEG.forEach(function (g) { g.len = Math.abs(g[2] - g[0]) + Math.abs(g[3] - g[1]); P += g.len; });
+    var STOPS = [0, 500];          // pick, drop (distance along the loop)
+    var CHG_D = 932;                // bottom lane, right above the charger (x = 400)
+    var SLOT = [400, 417];          // charger slot
+    var SPEED = 95, GAP = 32, DWELL = 1.8, CHARGE = 9;
+
+    function mod(d) { return ((d % P) + P) % P; }
     function pointAt(d) {
-      d = ((d % P) + P) % P;
-      if (d < W) return [L.x0 + d, L.y0];
-      d -= W; if (d < H) return [L.x1, L.y0 + d];
-      d -= H; if (d < W) return [L.x1 - d, L.y1];
-      d -= W; return [L.x0, L.y1 - d];
+      d = mod(d);
+      for (var i = 0; i < SEG.length; i++) {
+        var g = SEG[i];
+        if (d <= g.len) { var t = d / g.len; return [g[0] + (g[2] - g[0]) * t, g[1] + (g[3] - g[1]) * t]; }
+        d -= g.len;
+      }
+      return [SEG[0][0], SEG[0][1]];
     }
-    function distOf(x, y) {
-      if (Math.abs(y - L.y0) < 1) return x - L.x0;
-      if (Math.abs(x - L.x1) < 1) return W + (y - L.y0);
-      if (Math.abs(y - L.y1) < 1) return W + H + (L.x1 - x);
-      return 2 * W + H + (L.y1 - y);
-    }
-    var movers = Array.prototype.slice.call(botsGroup.querySelectorAll("circle.b-move")).map(function (c) {
-      return { el: c, d: distOf(+c.getAttribute("cx"), +c.getAttribute("cy")) };
+
+    var bots = Array.prototype.slice.call(botsGroup.querySelectorAll("circle")).map(function (c) {
+      var b = { el: c, state: "move", dwell: 0, hold: 0, tween: null };
+      if (c.hasAttribute("data-chg")) { b.charging = true; b.state = "chg"; b.charge = 0; }
+      else {
+        b.d = +c.getAttribute("data-d");
+        var m = mod(b.d);
+        b.next = m < 1 ? 0 : (m <= STOPS[1] ? 1 : 0);
+      }
+      return b;
     });
-    var last = 0;
+    function loopBots() { return bots.filter(function (b) { return !b.charging; }); }
+    function gapAhead(b) {
+      var best = Infinity;
+      loopBots().forEach(function (o) {
+        if (o === b) return;
+        var g = mod(o.d - b.d);
+        if (g > 0.01 && g < best) best = g;
+      });
+      return best;
+    }
+
+    var people = Array.prototype.slice.call(document.querySelectorAll("#floor-people .person")).map(function (el) {
+      var pick = el.getAttribute("data-station") === "pick";
+      return { el: el, stop: pick ? 0 : 1, home: pick ? 88 : 712, reach: pick ? 124 : 676, y: 210, k: 0, phase: Math.random() * 6 };
+    });
+
+    var swapPending = false;
+    function setState(b, st) {
+      if (b.state !== st) { b.state = st; b.el.setAttribute("class", "b-" + st); }
+    }
+
+    function step(dt, now) {
+      // Charging bot: when charged, the next robot to pass the charger takes its place.
+      bots.forEach(function (b) {
+        if (b.charging && !b.tween) { b.charge += dt; if (b.charge > CHARGE) swapPending = true; }
+      });
+
+      var order = loopBots().sort(function (a, c) { return mod(c.d) - mod(a.d); });
+      order.forEach(function (b) {
+        if (b.tween) return;
+        if (b.hold > 0) { b.hold -= dt; setState(b, "move"); return; }
+        if (b.dwell > 0) {
+          b.dwell -= dt;
+          if (b.dwell <= 0) { b.next = 1 - b.next; b.dwell = 0; }
+          return;
+        }
+        var toStop = mod(STOPS[b.next] - b.d);
+        if (toStop < 0.5) { b.d += toStop; b.dwell = DWELL; setState(b, "work"); return; }
+        var toChg = mod(CHG_D - b.d);
+        var adv = Math.min(SPEED * dt, toStop, Math.max(0, gapAhead(b) - GAP));
+        if (swapPending && toChg <= adv + 0.01) {
+          // This robot goes to charge; the charged one rejoins the loop here.
+          b.d += toChg;
+          var charged = bots.filter(function (o) { return o.charging; })[0];
+          swapPending = false;
+          b.charging = true; b.charge = 0; setState(b, "move");
+          b.tween = { from: pointAt(b.d), to: SLOT, t: 0, done: function (x) { setState(x, "chg"); } };
+          if (charged) {
+            charged.charging = false; charged.d = b.d; charged.next = 0; charged.hold = 0.7;
+            setState(charged, "move");
+            charged.tween = { from: SLOT, to: pointAt(b.d), t: 0, done: null };
+          }
+          return;
+        }
+        b.d += adv;
+        setState(b, adv < SPEED * dt * 0.25 ? "wait" : "move");
+      });
+
+      bots.forEach(function (b) {
+        var p;
+        if (b.tween) {
+          b.tween.t = Math.min(1, b.tween.t + dt / 0.6);
+          var t = b.tween.t, e = t * t * (3 - 2 * t);
+          p = [b.tween.from[0] + (b.tween.to[0] - b.tween.from[0]) * e, b.tween.from[1] + (b.tween.to[1] - b.tween.from[1]) * e];
+          if (t >= 1) { var done = b.tween.done; b.tween = null; if (done) done(b); }
+        } else if (b.charging) {
+          p = SLOT;
+        } else {
+          p = pointAt(b.d);
+        }
+        b.el.setAttribute("cx", p[0].toFixed(1));
+        b.el.setAttribute("cy", p[1].toFixed(1));
+      });
+
+      // Staff step out to the robot while it is at their station, then back.
+      people.forEach(function (h) {
+        var busy = loopBots().some(function (b) { return b.dwell > 0 && mod(b.d - STOPS[h.stop]) < 0.5; });
+        h.k += (busy ? 1 : -1) * dt / 0.45;
+        h.k = Math.max(0, Math.min(1, h.k));
+        var walking = h.k > 0 && h.k < 1;
+        var x = h.home + (h.reach - h.home) * h.k;
+        var sway = walking ? Math.sin(now / 90 + h.phase) * 2.2 : Math.sin(now / 700 + h.phase) * 0.6;
+        h.el.setAttribute("transform", "translate(" + x.toFixed(1) + " " + (h.y + sway).toFixed(1) + ")");
+      });
+    }
+
+    var floorVisible = true, last = 0;
     function tick(t) {
       if (!floorPanel.hidden && floorVisible) {
         var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
-        movers.forEach(function (m, i) {
-          m.d += dt * (70 + i * 6);
-          var p = pointAt(m.d);
-          m.el.setAttribute("cx", p[0].toFixed(1));
-          m.el.setAttribute("cy", p[1].toFixed(1));
-        });
+        step(dt, t);
       }
       last = t;
       requestAnimationFrame(tick);
     }
-    var floorVisible = true;
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         floorVisible = entries[0].isIntersecting;

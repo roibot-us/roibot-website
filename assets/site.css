@@ -177,6 +177,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .app { background: var(--night-2); border: 1px solid var(--night-line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, .12); color: var(--on-night); }
 .app-clock { margin-left: auto; font-family: var(--mono); font-size: 12px; display: inline-flex; align-items: center; gap: 8px; color: var(--on-night-2); }
 .play { width: 0; height: 0; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.clock-bar { width: 64px; height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; display: inline-block; }
+.clock-bar b { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .panel { padding: 24px; min-height: 440px; }
 .panel[hidden] { display: none; }
 .app-foot { padding: 10px 16px; border-top: 1px solid var(--night-line); font-size: 12px; color: var(--on-night-2); font-family: var(--mono); }
@@ -188,6 +190,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .floor .st-chg rect { stroke: var(--green); fill: #e9f9ef; }
 .floor .st text { fill: var(--on-night-2); font: 600 13px var(--font); text-anchor: middle; }
 .floor .st-chg text { fill: #15803d; }
+.floor .st-chg text { text-anchor: start; }
+.floor .zone { fill: #94a3b8; font: 600 11px var(--font); letter-spacing: .12em; text-transform: uppercase; text-anchor: middle; }
+.floor .arrows use { fill: none; stroke: #e0a21b; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.person ellipse { fill: #f97316; stroke: #fff; stroke-width: 2; }
+.person circle { fill: #3f3f46; stroke: #fff; stroke-width: 1.5; }
+.b-person { background: #f97316; }
 .bots circle { stroke: #ffffff; stroke-width: 3; }
 .b-move { fill: var(--blue); background: var(--blue); }
 .b-work { fill: var(--violet); background: var(--violet); }
@@ -208,6 +216,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .k-s { font-size: 12px; color: var(--on-night-2); }
 .k-s.good { color: #15803d; }
 .k-s.warn { color: #b45309; }
+.k-s.k-note { font-size: 11px; color: #94a3b8; }
 .targets { background: var(--night-3); border: 1px solid var(--night-line); border-radius: 12px; padding: 18px 20px; }
 .targets h4, .m-block h4, .whatif h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 14px; letter-spacing: 0; }
 .m-sub { font-weight: 500; color: var(--on-night-2); margin-left: 6px; font-size: 12px; }
@@ -232,10 +241,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tl-row { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--on-night-2); }
 .tl-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: #e8edf4; }
 .tl-bar span { display: block; height: 100%; }
-.trend { width: 100%; height: 110px; }
+.trend { width: 100%; height: auto; display: block; }
+.trend .ax { font: 500 11px var(--font); fill: var(--on-night-2); }
+.trend .ax-title { font-weight: 600; }
+.trend .ax-rest { font-style: italic; fill: #94a3b8; }
+.trend-rest { fill: #f1f5f9; }
 .trend-grid { stroke: var(--night-line); stroke-width: 1; fill: none; }
 .trend-area { fill: rgba(37, 99, 235, .14); }
-.trend-line { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.trend-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 .trend-dot { fill: var(--accent); }
 
 .rank { display: grid; gap: 10px; }
@@ -380,3 +393,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .reveal { opacity: 1; transform: none; }
   .hero-media img { transform: none; }
 }
+
+/* Distinct icon colours: platform pillars and problem cards */
+.pillar.ic-blue .pillar-icon { background: linear-gradient(135deg, #1d4ed8, #3b82f6); box-shadow: 0 8px 20px rgba(37, 99, 235, .28); }
+.pillar.ic-violet .pillar-icon { background: linear-gradient(135deg, #6d28d9, #a855f7); box-shadow: 0 8px 20px rgba(124, 58, 237, .28); }
+.pillar.ic-teal .pillar-icon { background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 8px 20px rgba(13, 148, 136, .28); }
+.pillar.ic-green .pillar-icon { background: linear-gradient(135deg, #15803d, #22c55e); box-shadow: 0 8px 20px rgba(22, 163, 74, .28); }
+.pain .pain-icon svg { stroke: #fff; }
+.pain.ic-amber .pain-icon { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 8px 20px rgba(217, 119, 6, .28); }
+.pain.ic-rose .pain-icon { background: linear-gradient(135deg, #be123c, #f43f5e); box-shadow: 0 8px 20px rgba(225, 29, 72, .26); }
+.pain.ic-violet .pain-icon { background: linear-gradient(135deg, #6d28d9, #a855f7); box-shadow: 0 8px 20px rgba(124, 58, 237, .26); }

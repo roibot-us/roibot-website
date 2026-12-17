@@ -20,8 +20,8 @@ python3 -m http.server 8000    # then open http://localhost:8000
 
 ## About the figures
 
-The payback figures on the page are example figures from a demo scenario, and the page labels
-them as examples.
+The payback figures on the page come from a demo scenario, and the page labels
+them as simulated.
 
 The hero background and the product views are illustrations built for this page from the demo
 scenario. They are not screenshots of a customer deployment. The pictures in assets/img are
