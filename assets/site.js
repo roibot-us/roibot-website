@@ -217,8 +217,6 @@
     var SUBJ = "ROIBOT.us demo request";
     var BODY = "Hi ROIBOT.us team,\n\nI'd like to book a demo.\n\nCompany:\nRobots and site:\nWhat we're weighing:\n";
     var enc = encodeURIComponent;
-    document.getElementById("demo-gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + enc(ADDR) + "&su=" + enc(SUBJ) + "&body=" + enc(BODY);
-    document.getElementById("demo-outlook").href = "https://outlook.office.com/mail/deeplink/compose?to=" + enc(ADDR) + "&subject=" + enc(SUBJ) + "&body=" + enc(BODY);
     document.getElementById("demo-app").href = "mailto:" + ADDR + "?subject=" + enc(SUBJ) + "&body=" + enc(BODY);
     Array.prototype.forEach.call(demoLinks, function (a) {
       a.addEventListener("click", function (e) { e.preventDefault(); dlg.showModal(); });
@@ -226,7 +224,7 @@
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     var copyBtn = document.getElementById("demo-copy");
     copyBtn.addEventListener("click", function () {
-      function done(ok) { copyBtn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { copyBtn.textContent = "Copy address"; }, 2000); }
+      function done(ok) { copyBtn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { copyBtn.textContent = "Copy email"; }, 2000); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ADDR).then(function () { done(true); }, function () { done(false); });
       } else {

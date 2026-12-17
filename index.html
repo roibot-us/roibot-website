@@ -481,16 +481,11 @@
   <dialog class="demo-dlg" id="demo-dlg" aria-labelledby="demo-t">
     <form method="dialog" class="demo-x-form"><button class="demo-x" type="submit" aria-label="Close">&times;</button></form>
     <h2 id="demo-t">Book a demo</h2>
-    <p>Email us with a few lines about your site and robots, and we will set up a time.</p>
-    <div class="demo-addr">
-      <span id="demo-addr">contact@roibot.us</span>
-      <button class="btn btn-ghost btn-sm" type="button" id="demo-copy">Copy address</button>
-    </div>
-    <p class="demo-lead">Or start the email in:</p>
+    <p>Email us and we will set up a time.</p>
+    <p class="demo-addr" id="demo-addr">contact@roibot.us</p>
     <div class="demo-opts">
-      <a class="btn btn-primary btn-sm" id="demo-gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=contact%40roibot.us">Gmail</a>
-      <a class="btn btn-primary btn-sm" id="demo-outlook" target="_blank" rel="noopener" href="https://outlook.office.com/mail/deeplink/compose?to=contact%40roibot.us">Outlook</a>
-      <a class="btn btn-ghost btn-sm" id="demo-app" href="mailto:contact@roibot.us">My email app</a>
+      <button class="btn btn-primary" type="button" id="demo-copy">Copy email</button>
+      <a class="btn btn-ghost" id="demo-app" href="mailto:contact@roibot.us">Open email</a>
     </div>
   </dialog>
 

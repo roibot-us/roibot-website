@@ -411,15 +411,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .floor-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Book a demo dialog */
-.demo-dlg { width: min(460px, calc(100% - 32px)); border: 0; border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-lg); color: var(--ink); }
+.demo-dlg { width: min(400px, calc(100% - 32px)); border: 0; border-radius: var(--radius-lg); padding: 32px 28px 28px; box-shadow: var(--shadow-lg); color: var(--ink); text-align: center; }
 .demo-dlg::backdrop { background: rgba(11, 18, 32, .45); }
 .demo-dlg h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
 .demo-dlg p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .demo-x-form { position: absolute; top: 12px; right: 12px; }
 .demo-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; }
 .demo-x:hover { background: var(--bg-soft); color: var(--ink); }
-.demo-addr { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-soft); }
-.demo-addr span { font-family: var(--mono); font-size: 15px; font-weight: 600; }
-.demo-lead { margin-top: 18px !important; font-size: 14px !important; }
-.demo-opts { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
-.demo-opts .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+.demo-dlg .demo-addr { margin-top: 18px; font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--ink); user-select: all; }
+.demo-opts { margin-top: 22px; display: flex; gap: 10px; }
+.demo-opts .btn { flex: 1 1 0; }
