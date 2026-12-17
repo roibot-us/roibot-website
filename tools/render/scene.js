@@ -496,7 +496,42 @@
   }
 
 
-  ({ hero: shotHero, aisle: shotAisle, studio: shotStudio, fleet: shotFleet, charge: shotCharge, station: shotStation }[SHOT])();
+
+  function shotHeroDay() {
+    // Daylight version of the hero floor: bright, neutral greys, with blue planned routes.
+    scene.background = new THREE.Color(0xdfe3ea);
+    scene.fog = new THREE.Fog(lin(0xf2f4f8), 24, 80);
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), std(0xc9cfd8, 0.5, 0.05));
+    fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+    var seams = new THREE.GridHelper(400, 100, 0xaab3c0, 0xaab3c0); seams.position.y = 0.004;
+    seams.material.transparent = true; seams.material.opacity = 0.35; scene.add(seams);
+    var levels = [0, 1.45, 2.9, 4.35];
+    var kind = function (li) { return li <= 1 ? "tote" : "pallet"; };
+    [-20, -14.5, -9, -3.5].forEach(function (z) {
+      rackRun(2, 2 + 2.7 * 9, z - 0.6, 1.1, levels, { kind: kind });
+      rackRun(2, 2 + 2.7 * 9, z + 0.6, 1.1, levels, { kind: kind });
+    });
+    flush();
+    var route = std(0x2563eb, 0.6, 0), route2 = std(0x6b93f0, 0.6, 0);
+    stripe(-14, 1.6, 30, 1.6, 0.08, route);
+    dashed(-14, 3.1, 30, 3.1, 0.06, 0.9, 0.9, route2);
+    stripe(-14, 4.6, 30, 4.6, 0.08, route);
+    [-17.25, -11.75, -6.25].forEach(function (z) { dashed(1.2, z, 26, z, 0.05, 0.7, 0.9, M.yellow); });
+    amr({ x: 4.2, z: 3.1, ry: 0, load: "tote" });
+    amr({ x: 11, z: 1.6, ry: Math.PI, load: null });
+    amr({ x: 17.5, z: 3.1, ry: 0, load: "tote", toteColor: 0x3a4a66 });
+    amr({ x: 8.5, z: -6.25, ry: Math.PI, load: "tote" });
+    amr({ x: 14.5, z: -11.75, ry: 0, load: null, led: "amber" });
+    amr({ x: 5.2, z: -17.25, ry: 0, load: "tote", led: "green" });
+    amr({ x: 20, z: -6.25, ry: Math.PI, load: null });
+    amr({ x: 23, z: 4.6, ry: Math.PI, load: "tote" });
+    scene.add(new THREE.HemisphereLight(0xf3f6ff, 0x6b717c, 0.55));
+    sunLight(new THREE.Vector3(14, 30, 18), new THREE.Vector3(8, 0, -6), 30, 4096, 1.3, 0xfff6ea);
+    camera.fov = 34; camera.position.set(-8, 8.6, 19.5); camera.lookAt(9, 0.4, -6);
+    camera.userData.shift = +(Q.get("shift") || 0.1);
+  }
+
+  ({ hero: shotHero, heroday: shotHeroDay, aisle: shotAisle, studio: shotStudio, fleet: shotFleet, charge: shotCharge, station: shotStation }[SHOT])();
   flush();
   camera.aspect = W / H;
   if (camera.userData.shift) {
