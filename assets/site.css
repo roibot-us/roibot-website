@@ -71,7 +71,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .header-row { display: flex; align-items: center; gap: 32px; height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
 .brand em { font-style: normal; color: var(--accent); }
-.brand-mark { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.brand-mark { width: 32px; height: 32px; display: block; flex: none; }
 .nav { display: flex; gap: 6px; }
 .nav a { text-decoration: none; color: #3b475e; font-weight: 500; font-size: 15px; padding: 8px 12px; border-radius: 8px; }
 .nav a:hover { color: var(--ink); background: #f1f5f9; }
