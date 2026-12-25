@@ -22,7 +22,7 @@ window.ROIBOT_SAMPLE = (function () {
       device: { Desktop: 468, Phone: 191, Tablet: 29 }, browser: { Chrome: 401, Safari: 172, Edge: 78, Firefox: 31, "Samsung Internet": 6 },
       os: { Windows: 286, macOS: 181, iOS: 139, Android: 66, Linux: 16 },
       screen: { "1280 to 1919 px": 333, "Under 480 px": 184, "1920 px and up": 101, "820 to 1279 px": 52, "480 to 819 px": 18 },
-      lang: { en: 611, de: 33, ja: 9, es: 8, fr: 6 }, page: { "/": sum("pv") - 31, "/privacy/": 31 }, entry: {},
+      lang: { en: 611, de: 33, ja: 9, es: 8, fr: 6 }, page: { "/": sum("pv") }, entry: {},
       hour: hour,
       scroll: { 25: Math.round(visits * .71), 50: Math.round(visits * .52), 75: Math.round(visits * .34), 100: Math.round(visits * .19) },
       reach: { 10: Math.round(visits * .58), 30: Math.round(visits * .41), 60: Math.round(visits * .27), 180: Math.round(visits * .1), 600: Math.round(visits * .02) },

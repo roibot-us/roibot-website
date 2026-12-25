@@ -38,7 +38,6 @@ api/metrics-login.js     password sign-in for the metrics page (sets a signed, H
 api/stats.js             the numbers for the metrics page, only when signed in
 api/visits.js            every visit in a date range, 50 to a page, or all as a CSV file, only when signed in
 metrics/                 the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
-privacy/                 the privacy note that tells visitors how counting works
 tools/test/api-test.mjs  local test of the functions with a stand-in store: node tools/test/api-test.mjs
 ```
 
