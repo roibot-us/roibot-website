@@ -63,9 +63,9 @@
     timeline.appendChild(frag);
   }
 
-  /* ---------- Floor view: robots on a one-way loop, staff at pick and drop ---------- */
+  /* ---------- Hero floor view: robots on a one-way loop, staff at pick and drop ---------- */
   var botsGroup = document.getElementById("floor-bots");
-  var floorPanel = document.getElementById("panel-floor");
+  var floorPanel = document.getElementById("hero-floor");
   if (botsGroup && floorPanel) {
     // One-way loop: Pick (150,210) east to Drop (650,210), down, west past the charger, up.
     var SEG = [[150, 210, 650, 210], [650, 210, 650, 392], [650, 392, 150, 392], [150, 392, 150, 210]];
@@ -211,7 +211,7 @@
 
   /* ---------- Reveal sections as they scroll in ---------- */
   if (!reduceMotion && "IntersectionObserver" in window) {
-    var targets = document.querySelectorAll(".section-head, .pain, .pillar, .app, .case-card, .sol, .trust-list li, .today li");
+    var targets = document.querySelectorAll(".section-head, .pain, .pillar, .screens .app, .case-card, .sol, .trust-list li, .today li");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
