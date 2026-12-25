@@ -16,22 +16,24 @@
 
   var URL_ = "/api/collect";
   var KEY = "roibot-visit";
-  var visit;
+  var visit, start;
   // A visit ends after 30 minutes without activity. sessionStorage is cleared when the tab closes.
   try {
     var saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
-    if (saved && Date.now() - saved.at < 30 * 60 * 1000) visit = saved.id;
+    if (saved && Date.now() - saved.at < 30 * 60 * 1000) { visit = saved.id; start = saved.start; }
   } catch (err) {}
+  if (!start) start = Date.now();
   if (!visit) {
     var a = new Uint8Array(9);
     (window.crypto || window.msCrypto).getRandomValues(a);
     visit = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(36)).slice(-2); }).join("");
   }
-  function touch() { try { sessionStorage.setItem(KEY, JSON.stringify({ id: visit, at: Date.now() })); } catch (err) {} }
+  function touch() { try { sessionStorage.setItem(KEY, JSON.stringify({ id: visit, at: Date.now(), start: start })); } catch (err) {} }
   touch();
 
   function send(obj) {
     obj.v = visit;
+    obj.vs = start;
     var body = JSON.stringify(obj);
     try {
       if (n.sendBeacon && n.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))) return;

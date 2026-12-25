@@ -31,11 +31,25 @@ window.ROIBOT_SAMPLE = (function () {
     },
     visitsInRange: visits,
     store: { commands: 61240, commandLimit: 500000, pauseAt: 0.95, visitsKept: visits, keys: 480, estMB: 1.3, storageLimitMB: 250 },
-    sampleVisits: [
-      { t: Date.now() - 4 * 60000, place: "Atlanta, US", src: "linkedin.com", dev: "Desktop · Chrome · Windows", eng: 212000, scroll: 100, sections: ["hero", "problem", "platform", "product", "results", "solutions", "trust", "company", "contact"], clicks: 3, demo: "Book a demo (hero)" },
-      { t: Date.now() - 19 * 60000, place: "Bengaluru, IN", src: "google.com", dev: "Phone · Chrome · Android", eng: 41000, scroll: 50, sections: ["hero", "problem", "platform", "product"], clicks: 1, demo: "" },
-      { t: Date.now() - 52 * 60000, place: "San Jose, US", src: "Direct", dev: "Desktop · Safari · macOS", eng: 6000, scroll: 0, sections: ["hero"], clicks: 0, demo: "" },
-      { t: Date.now() - 95 * 60000, place: "Munich, DE", src: "linkedin.com", dev: "Phone · Safari · iOS", eng: 88000, scroll: 75, sections: ["hero", "problem", "platform", "product", "results", "solutions"], clicks: 2, demo: "" }
-    ]
+    sampleVisits: (function () {
+      var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      var pick = function (arr) { var tot = arr.reduce(function (a, x) { return a + x[1]; }, 0), r = rnd() * tot; for (var i = 0; i < arr.length; i++) { r -= arr[i][1]; if (r <= 0) return arr[i][0]; } return arr[0][0]; };
+      var places = [["San Jose, US", 9], ["Atlanta, US", 7], ["Chicago, US", 6], ["Reno, US", 4], ["Dallas, US", 4], ["Bengaluru, IN", 6], ["Pune, IN", 3], ["Munich, DE", 3], ["London, GB", 3], ["Toronto, CA", 3], ["Amsterdam, NL", 2], ["Tokyo, JP", 1]];
+      var srcs = [["Direct", 10], ["linkedin.com", 8], ["google.com", 5], ["bing.com", 1], ["github.com", 1]];
+      var devs = [["Desktop · Chrome · Windows", 9], ["Desktop · Safari · macOS", 5], ["Desktop · Edge · Windows", 3], ["Phone · Safari · iOS", 5], ["Phone · Chrome · Android", 3], ["Tablet · Safari · iOS", 1]];
+      var out = [], now = Date.now();
+      for (var i = 0; i < 420; i++) {
+        var src = pick(srcs), dev = pick(devs), phone = dev.indexOf("Phone") === 0;
+        var eng = Math.round(Math.pow(rnd(), 2.2) * 400000), secN = Math.min(9, 1 + Math.floor(eng / 25000)), mask = 0;
+        for (var j = 0; j < secN; j++) mask |= 1 << j;
+        var demo = eng > 90000 && rnd() < 0.18 ? pick([["Book a demo (hero)", 3], ["Book a demo (header)", 2], ["Book a demo (contact section)", 2]]) : "";
+        out.push({ t: now - Math.floor(rnd() * 30 * 86400000), place: pick(places), src: src,
+          utm: src === "linkedin.com" && rnd() < 0.45 ? "linkedin / social / launch-post" : "", dev: dev,
+          screen: phone ? "Under 480 px" : pick([["1280 to 1919 px", 5], ["1920 px and up", 2], ["820 to 1279 px", 1]]),
+          lang: pick([["en", 20], ["de", 1], ["ja", 0.4]]), page: "/", pages: 1, eng: eng,
+          scroll: [0, 25, 50, 75, 100][Math.min(4, Math.floor(eng / 40000))], sections: mask, clicks: Math.floor(eng / 70000) + (demo ? 1 : 0), demo: demo });
+      }
+      return out.sort(function (a, b) { return b.t - a.t; });
+    })()
   };
 })();

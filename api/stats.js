@@ -1,5 +1,5 @@
 // Returns the visitor metrics for the metrics page. Needs a signed-in session.
-import { P, json, counted, storeConfig, hasSession, lastDays, startOfDay, usageKey, TZ, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
+import { P, json, counted, storeConfig, hasSession, lastDays, usageKey, TZ, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
 
 const DIMS = ["page", "entry", "ref", "utm", "country", "city", "device", "browser", "os", "screen", "lang", "hour", "section", "scroll", "reach", "click"];
 
@@ -22,13 +22,11 @@ export async function GET(req) {
     DIMS.forEach((k) => cmds.push(["HGETALL", P + "d:" + d + ":" + k]));
   });
   const now = Date.now();
-  const since = startOfDay(days[0]);
-  cmds.push(
+    cmds.push(
     ["ZCOUNT", P + "live", now - 5 * 60 * 1000, "+inf"],
-    ["ZCOUNT", P + "visits", since, "+inf"],
-    ["ZCARD", P + "visits"],
-    ["HGET", usageKey(), "cmds"],
+    ["HGETALL", P + "vcount"],
     ["DBSIZE"],
+    ["HGET", usageKey(), "cmds"],
   );
 
   try {
@@ -49,14 +47,16 @@ export async function GET(req) {
       return { day: d, uv, pv: t.pv || 0, visits: t.visits || 0, demo: t.demo || 0 };
     });
     const at = days.length * per;
+    const oldest = lastDays(400)[0].slice(0, 7);
+    const kept = Object.entries(toObj(r[at + 1])).filter(([m]) => m >= oldest).reduce((a, [, b]) => a + b, 0);
     const store = {
       commands: Number(r[at + 3]) || 0, commandLimit: MONTHLY_COMMANDS, pauseAt: PAUSE_AT,
-      visitsKept: Number(r[at + 2]) || 0, keys: Number(r[at + 4]) || 0,
+      visitsKept: kept, keys: Number(r[at + 2]) || 0,
       // about 1 KB per kept visit plus small daily counters; the free plan holds 250 MB
-      estMB: Math.round(((Number(r[at + 2]) || 0) * 1 + (Number(r[at + 4]) || 0) * 0.2) / 102.4) / 10, storageLimitMB: 250,
+      estMB: Math.round((kept * 1 + (Number(r[at + 2]) || 0) * 0.2) / 102.4) / 10, storageLimitMB: 250,
     };
-    return json({ tz: TZ, days: n, from: days[0], to: days[days.length - 1], since, totals, daily, dims,
-      live: Number(r[at]) || 0, visitsInRange: Number(r[at + 1]) || 0, store, test: !P.startsWith("ra:") });
+    return json({ tz: TZ, days: n, from: days[0], to: days[days.length - 1], totals, daily, dims,
+      live: Number(r[at]) || 0, visitsInRange: totals.visits || 0, store, test: !P.startsWith("ra:") });
   } catch (err) {
     return json({ error: "store-error" }, 502);
   }

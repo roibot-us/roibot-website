@@ -86,17 +86,47 @@
         <section class="m-card"><div class="m-card-head"><h2>Clicks</h2></div><div id="list-click"></div></section>
       </div>
 
-      <section class="m-card" id="visits-card">
+      <section class="m-card" id="visits-card" aria-labelledby="visits-title">
         <div class="m-card-head">
-          <h2>All visits</h2>
-          <a class="m-link" id="csv" href="#" download>Download all as CSV</a>
+          <h2 id="visits-title">All visits</h2>
+          <button type="button" class="m-link" id="csv">Download these as CSV</button>
         </div>
         <p class="m-muted m-small" id="visits-note"></p>
-        <div class="m-table-wrap" id="visits"></div>
-        <div class="m-pager" id="pager" hidden>
-          <button type="button" class="m-btn" id="newer">Newer</button>
-          <span class="m-muted m-small" id="page-note"></span>
-          <button type="button" class="m-btn" id="older">Older</button>
+
+        <div class="m-filters" role="group" aria-label="Filter visits">
+          <label>Country<select id="f-country"><option value="">All</option></select></label>
+          <label>Came via<select id="f-src"><option value="">All</option></select></label>
+          <label>Device<select id="f-device"><option value="">All</option></select></label>
+          <label>Browser<select id="f-browser"><option value="">All</option></select></label>
+          <label>Book a demo<select id="f-demo"><option value="">Any</option><option value="yes">Clicked</option><option value="no">Didn't click</option></select></label>
+          <label>Engaged<select id="f-eng"><option value="0">Any</option><option value="10000">10 s or more</option><option value="60000">1 min or more</option><option value="180000">3 min or more</option></select></label>
+          <label class="m-search">Search<input id="f-q" type="search" placeholder="City, site, campaign"></label>
+          <button type="button" class="m-btn m-btn-quiet" id="f-clear">Clear</button>
+        </div>
+
+        <div class="m-sum" id="vsum" aria-live="polite"></div>
+
+        <div class="m-sub">
+          <div class="m-sub-head">
+            <h3>Summary of these visits</h3>
+            <label>Group by<select id="group-by">
+              <option value="country">Country</option><option value="city">City</option><option value="src">Came via</option>
+              <option value="utm">Campaign</option><option value="device">Device</option><option value="browser">Browser</option>
+              <option value="os">Operating system</option><option value="screen">Screen width</option><option value="lang">Language</option>
+              <option value="page">First page</option><option value="day">Day</option><option value="weekday">Day of week</option><option value="hour">Hour of day</option>
+            </select></label>
+          </div>
+          <div class="m-table-wrap" id="groups"></div>
+        </div>
+
+        <div class="m-sub">
+          <div class="m-sub-head"><h3>Each visit</h3><span class="m-muted m-small">Click a column title to sort</span></div>
+          <div class="m-table-wrap" id="visits"></div>
+          <div class="m-pager" id="pager" hidden>
+            <button type="button" class="m-btn" id="newer">Previous</button>
+            <span class="m-muted m-small" id="page-note"></span>
+            <button type="button" class="m-btn" id="older">Next</button>
+          </div>
         </div>
       </section>
 

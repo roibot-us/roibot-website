@@ -18,6 +18,7 @@ function run([cmd, ...a]) {
     case "GET": return db.get(a[0]) ?? null;
     case "INCR": { const v = (Number(db.get(a[0])) || 0) + 1; db.set(a[0], v); return v; }
     case "DEL": return db.delete(a[0]) ? 1 : 0;
+    case "HDEL": { const m = db.get(a[0]); if (!(m instanceof Map)) return 0; let n = 0; a.slice(1).forEach((k) => { if (m.delete(k)) n++; }); return n; }
     case "PFADD": { if (!db.has(a[0])) db.set(a[0], new Set()); const s = db.get(a[0]); const b = s.size; a.slice(1).forEach((x) => s.add(x)); return s.size > b ? 1 : 0; }
     case "PFCOUNT": return db.get(a[0])?.size || 0;
     case "ZADD": { if (!db.has(a[0])) db.set(a[0], new Map()); db.get(a[0]).set(a[2], Number(a[1])); return 1; }
@@ -119,29 +120,35 @@ assert.equal(s.live, 2);
 assert.equal(s.visitsInRange, 2);
 assert.ok(s.store.commands > 0 && s.store.commandLimit === 500000);
 assert.equal(s.store.visitsKept, 2);
-// the visit log: all visits, newest first, paged
+const decode = (j) => j.rows.map((row) => Object.fromEntries(j.columns.map((c, i) => [c, j.text.includes(c) ? j.dict[row[i]] : row[i]])));
+// the visit explorer data: every visit of the window, one store command per day
 r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7", { headers: { cookie } }));
 const vj = await r.json();
-assert.equal(vj.visits.length, 2);
-assert.equal(vj.next, null);
-const v1 = vj.visits.find((v) => v.demo);
+const vis = decode(vj);
+assert.equal(vis.length, 2);
+const v1 = vis.find((v) => v.demo);
 assert.equal(v1.demo, "Book a demo (hero)"); assert.equal(v1.pages, 2); assert.equal(v1.eng, 45000);
-assert.deepEqual(v1.sections, ["hero", "problem", "platform"]); assert.equal(v1.clicks, 2); assert.equal(v1.utm, "linkedin / social / launch");
+assert.equal(v1.sections, 0b111); assert.equal(v1.clicks, 2); assert.equal(v1.utm, "linkedin / social / launch"); assert.equal(v1.scroll, 75);
+assert.equal(v1.place, "San Jose, US"); assert.equal(v1.dev, "Desktop · Safari · macOS");
 r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7"));
 assert.equal(r.status, 401);
-// many visits page through without gaps
+// many visits all come back
 for (let i = 0; i < 120; i++) await send({ t: "pv", v: "bulkvisit" + String(i).padStart(3, "0"), p: "/", w: 800, l: "en" }, UA_MAC, "192.0.2." + (i % 250));
-let seen = new Set(), before = null, pages = 0;
-do {
-  const rr = await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=7" + (before ? "&before=" + before : ""), { headers: { cookie } }))).json();
-  rr.visits.forEach((v) => seen.add(v.id)); before = rr.next; pages++;
-} while (before);
-assert.equal(seen.size, 122, "paging found " + seen.size);
-r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7&format=csv", { headers: { cookie } }));
-const csv = await r.text();
-assert.match(r.headers.get("content-disposition"), /attachment; filename="roibot-visits-/);
-assert.equal(csv.trim().split("\r\n").length, 123);
-assert.equal(s.daily.length, 7);
+const big = decode(await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=31", { headers: { cookie } }))).json());
+assert.equal(big.length, 122);
+// an older window holds none of today's visits
+const older = decode(await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=31&skip=31", { headers: { cookie } }))).json());
+assert.equal(older.length, 0);
+// a visit that started yesterday keeps its events on yesterday's record
+const yday = Date.now() - 86400000;
+await send({ t: "pv", v: "yesterdayv1", vs: yday, p: "/", w: 800 });
+await send({ t: "eng", v: "yesterdayv1", vs: yday, ms: 12000, sc: [25], sec: [] });
+const all2 = decode(await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=3", { headers: { cookie } }))).json());
+assert.equal(all2.filter((v) => v.eng === 12000).length, 1);
+const ydayKey = [...db.keys()].find((k) => k.includes(":vd:") && [...db.get(k).keys()].includes("yesterdayv1|eng"));
+assert.ok(ydayKey && !ydayKey.endsWith(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date())), "yesterday's visit stored on " + ydayKey);
+// junk events for unknown visits leave nothing behind
+assert.ok(![...db.values()].some((m) => m instanceof Map && [...m.keys()].some((k) => k.startsWith("nosuchvisit|"))));
 // nothing that looks like an IP is stored
 for (const [k, v] of db) { if (k.includes("bulkvisit")) continue; const txt = k + JSON.stringify(v instanceof Map ? [...v] : v instanceof Set ? [...v] : v); assert.ok(!/203\.0\.113|198\.51\.100/.test(txt), "IP stored in " + k); }
 

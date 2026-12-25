@@ -36,8 +36,8 @@ assets/track.js          runs on each page: page view, engaged time, scroll dept
 api/collect.js           receives those events and adds them to daily counts
 api/session.js           password sign-in for the metrics page (sets a signed, HttpOnly cookie for 7 days)
 api/stats.js             the numbers for the metrics page, only when signed in
-api/visits.js            every visit in a date range, 50 to a page, or all as a CSV file, only when signed in
-k7q2x/                   the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
+api/visits.js            every visit in a window of days (one store command per day), only when signed in
+k7q2x/                   the metrics page: totals, charts, and a visit explorer that filters, sorts, groups and exports every visit (sample.js shows made-up numbers with ?sample, never on roibot.us)
 tools/test/api-test.mjs  local test of the functions with a stand-in store: node tools/test/api-test.mjs
 ```
 

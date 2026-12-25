@@ -35,8 +35,13 @@ export async function POST(req) {
   const dim = (name) => P + "d:" + day + ":" + name;
   const vid = clip(e && e.v, 24).replace(/[^a-zA-Z0-9]/g, "");
   if (!vid || vid.length < 8) return ok();
-  const vkey = P + "v:" + vid;
   const now = Date.now();
+  // Each visit lives as fields "<visit>|<name>" in one hash per day (the day it started),
+  // so the metrics page can read a whole day of visits with one store command.
+  const vs = Number(e.vs) || now;
+  const vday = vs > now - 2 * 86400000 && vs <= now + 300000 ? dayOf(new Date(vs)) : day;
+  const VD = P + "vd:" + vday;
+  const f = (k) => vid + "|" + k;
 
   try {
     if (isBot(ua)) { await counted([["HINCRBY", n, "bots", 1], ["EXPIRE", n, DAY_TTL]]); return ok(); }
@@ -58,17 +63,17 @@ export async function POST(req) {
       const source = ref || (src ? src : "Direct");
 
       const first = await counted([
-        ["HSETNX", vkey, "t", String(now)],
-        ["HSETNX", vkey, "page", path],
-        ["HSETNX", vkey, "src", source],
-        ["HSETNX", vkey, "place", place],
-        ["HSETNX", vkey, "dev", device + " · " + browser + " · " + os],
-        ["HINCRBY", vkey, "pages", 1],
-        ["HSET", vkey, "last", String(now)],
+        ["HSETNX", VD, f("t"), String(now)],
+        ["HSETNX", VD, f("page"), path],
+        ["HSETNX", VD, f("src"), source],
+        ["HSETNX", VD, f("place"), place],
+        ["HSETNX", VD, f("dev"), device + " · " + browser + " · " + os],
+        ["HINCRBY", VD, f("pages"), 1],
+        ["HSET", VD, f("last"), String(now)],
       ]);
       const isNew = first.results[0] === 1;
       if (first.used > LIMIT) { // free plan nearly used up: pause until next month
-        if (isNew) await redis([["DEL", vkey]]);
+        if (isNew) await redis([["HDEL", VD, ...["t", "page", "src", "place", "dev", "pages", "last"].map(f)]]);
         return ok();
       }
 
@@ -84,11 +89,10 @@ export async function POST(req) {
       if (ld > 0 && ld < 60000) cmds.push(["HINCRBY", n, "ld_sum", Math.round(ld)], ["HINCRBY", n, "ld_n", 1]);
       if (isNew) {
         cmds.push(
-          ["HSET", vkey, "screen", screen],
-          ["HSET", vkey, "lang", lang],
-          ["EXPIRE", vkey, DAY_TTL],
-          ["ZADD", P + "visits", now, vid],
-          ["ZREMRANGEBYSCORE", P + "visits", "-inf", now - DAY_TTL * 1000],
+          ["HSET", VD, f("screen"), screen],
+          ["HSET", VD, f("lang"), lang],
+          ["EXPIRE", VD, DAY_TTL],
+          ["HINCRBY", P + "vcount", vday.slice(0, 7), 1],
           ["ZREMRANGEBYSCORE", P + "live", "-inf", now - 15 * 60 * 1000],
           ["HINCRBY", n, "visits", 1],
           ["HINCRBY", dim("entry"), path, 1],
@@ -103,7 +107,7 @@ export async function POST(req) {
           ["HINCRBY", dim("hour"), hourOf(), 1],
           ["EXPIRE", n, DAY_TTL],
         );
-        if (utm) cmds.push(["HSET", vkey, "utm", utm], ["HINCRBY", dim("utm"), utm, 1], ["EXPIRE", dim("utm"), DAY_TTL]);
+        if (utm) cmds.push(["HSET", VD, f("utm"), utm], ["HINCRBY", dim("utm"), utm, 1], ["EXPIRE", dim("utm"), DAY_TTL]);
         for (const k of ["page", "entry", "ref", "country", "city", "device", "browser", "os", "screen", "lang", "hour", "uv"]) cmds.push(["EXPIRE", dim(k), DAY_TTL]);
       }
       await counted(cmds);
@@ -114,12 +118,12 @@ export async function POST(req) {
       const ms = Math.max(0, Math.min(Number(e.ms) || 0, 30 * 60 * 1000));
       const marks = (Array.isArray(e.sc) ? e.sc : []).map(Number).filter((m) => SCROLL.has(m)).slice(0, 4);
       const secs = (Array.isArray(e.sec) ? e.sec : []).map((s) => clip(s, 20)).filter((s) => SECTIONS.has(s)).slice(0, 9);
-      const first = [["HEXISTS", vkey, "t"], ["HINCRBY", vkey, "eng", Math.round(ms)], ["ZADD", P + "live", now, vid], ["HSET", vkey, "last", String(now)]];
-      marks.forEach((m) => first.push(["HSETNX", vkey, "sc" + m, "1"]));
-      secs.forEach((s) => first.push(["HSETNX", vkey, "s:" + s, "1"]));
+      const first = [["HEXISTS", VD, f("t")], ["HINCRBY", VD, f("eng"), Math.round(ms)], ["ZADD", P + "live", now, vid], ["HSET", VD, f("last"), String(now)]];
+      marks.forEach((m) => first.push(["HSETNX", VD, f("sc") + m, "1"]));
+      secs.forEach((s) => first.push(["HSETNX", VD, f("s:") + s, "1"]));
       const { used, results: r } = await counted(first);
       // An event for a visit that never sent a page view: undo and ignore.
-      if (r[0] !== 1) { await redis([["DEL", vkey], ["ZREM", P + "live", vid]]); return ok(); }
+      if (r[0] !== 1) { await redis([["HDEL", VD, f("eng"), f("last"), ...marks.map((m) => f("sc" + m)), ...secs.map((x) => f("s:" + x))], ["ZREM", P + "live", vid]]); return ok(); }
       if (used > LIMIT) return ok();
       const total = Number(r[1]) || 0, before = total - Math.round(ms);
       const cmds = [];
@@ -131,7 +135,7 @@ export async function POST(req) {
         }
       });
       marks.forEach((m, i) => {
-        if (r[4 + i] === 1) cmds.push(["HINCRBY", dim("scroll"), String(m), 1], ["EXPIRE", dim("scroll"), DAY_TTL], ["HSET", vkey, "scroll", String(m)]);
+        if (r[4 + i] === 1) cmds.push(["HINCRBY", dim("scroll"), String(m), 1], ["EXPIRE", dim("scroll"), DAY_TTL], ["HSET", VD, f("scroll"), String(m)]);
       });
       secs.forEach((s, i) => { if (r[4 + marks.length + i] === 1) cmds.push(["HINCRBY", dim("section"), s, 1], ["EXPIRE", dim("section"), DAY_TTL]); });
       if (cmds.length) await counted(cmds);
@@ -141,12 +145,12 @@ export async function POST(req) {
     if (e.t === "clk") {
       const kind = KINDS.has(e.k) ? e.k : "ui";
       const name = clip(e.n, 40) || "unnamed";
-      const check = [["HEXISTS", vkey, "t"]];
-      if (kind === "demo") check.push(["HSETNX", vkey, "demo", name]);
+      const check = [["HEXISTS", VD, f("t")]];
+      if (kind === "demo") check.push(["HSETNX", VD, f("demo"), name]);
       const { used, results: r } = await counted(check);
-      if (r[0] !== 1) { if (kind === "demo") await redis([["DEL", vkey]]); return ok(); }
+      if (r[0] !== 1) { if (kind === "demo") await redis([["HDEL", VD, f("demo")]]); return ok(); }
       if (used > LIMIT) return ok();
-      const cmds = [["HINCRBY", dim("click"), kind + ": " + name, 1], ["EXPIRE", dim("click"), DAY_TTL], ["HINCRBY", vkey, "clicks", 1]];
+      const cmds = [["HINCRBY", dim("click"), kind + ": " + name, 1], ["EXPIRE", dim("click"), DAY_TTL], ["HINCRBY", VD, f("clicks"), 1]];
       if (kind === "demo") {
         cmds.push(["HINCRBY", n, "demo", 1]);
         if (r[1] === 1) cmds.push(["HINCRBY", n, "demo_visits", 1]);
