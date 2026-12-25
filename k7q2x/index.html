@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Visitor metrics | ROIBOT.us</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/k7q2x/app.css">
+</head>
+<body>
+  <header class="m-top">
+    <div class="m-wrap m-top-row">
+      <a class="brand" href="/" aria-label="ROIBOT.us home">
+        <img src="/assets/favicon.svg" width="30" height="30" alt="">
+        <span>ROIBOT<em>.us</em></span>
+        <span class="m-tag">Visitor metrics</span>
+      </a>
+      <div class="m-controls" id="controls" hidden>
+        <div class="m-range" role="group" aria-label="Date range">
+          <button type="button" data-days="1">Today</button>
+          <button type="button" data-days="7">7 days</button>
+          <button type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-days="90">90 days</button>
+          <button type="button" data-days="365">12 months</button>
+        </div>
+        <button type="button" class="m-btn" id="refresh">Refresh</button>
+        <button type="button" class="m-btn m-btn-quiet" id="logout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="m-wrap" id="main">
+    <!-- Sign in -->
+    <section class="m-login" id="login" hidden>
+      <form class="m-card m-login-card" id="login-form">
+        <h1>Visitor metrics</h1>
+        <p class="m-muted">This page is private. Enter the password to see who visits roibot.us.</p>
+        <label for="pw">Password</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required>
+        <button class="m-btn m-btn-primary" type="submit">Sign in</button>
+        <p class="m-error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Setup notes -->
+    <section class="m-card m-notice" id="notice" hidden></section>
+
+    <!-- Dashboard -->
+    <div id="dash" hidden>
+      <p class="m-range-note m-muted" id="range-note"></p>
+      <section class="m-kpis" id="kpis" aria-label="Totals"></section>
+
+      <section class="m-card">
+        <div class="m-card-head"><h2>Visitors per day</h2><button type="button" class="m-link" data-table="daily">Show as table</button></div>
+        <div class="m-chart" id="chart-daily"></div>
+        <div class="m-table-wrap" id="table-daily" hidden></div>
+      </section>
+
+      <div class="m-grid">
+        <section class="m-card"><div class="m-card-head"><h2>Where visitors come from</h2></div><div id="list-ref"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Campaigns (UTM tags)</h2></div><div id="list-utm"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Countries</h2></div><div id="list-country"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Cities</h2></div><div id="list-city"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Devices</h2></div><div id="list-device"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Browsers</h2></div><div id="list-browser"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Operating systems</h2></div><div id="list-os"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Screen widths</h2></div><div id="list-screen"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Languages</h2></div><div id="list-lang"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Pages</h2></div><div id="list-page"></div></section>
+      </div>
+
+      <section class="m-card">
+        <div class="m-card-head"><h2>Visits by hour of day</h2><span class="m-muted m-small">Pacific time</span></div>
+        <div class="m-chart m-chart-short" id="chart-hour"></div>
+      </section>
+
+      <div class="m-grid">
+        <section class="m-card"><div class="m-card-head"><h2>How far visitors scroll</h2><span class="m-muted m-small">share of visits</span></div><div id="list-scroll"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>How long visitors stay engaged</h2><span class="m-muted m-small">share of visits</span></div><div id="list-reach"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Sections seen</h2><span class="m-muted m-small">share of visits</span></div><div id="list-section"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2>Clicks</h2></div><div id="list-click"></div></section>
+      </div>
+
+      <section class="m-card" id="visits-card" aria-labelledby="visits-title">
+        <div class="m-card-head">
+          <h2 id="visits-title">All visits</h2>
+          <button type="button" class="m-link" id="csv">Download these as CSV</button>
+        </div>
+        <p class="m-muted m-small" id="visits-note"></p>
+
+        <div class="m-filters" role="group" aria-label="Filter visits">
+          <label>Country<select id="f-country"><option value="">All</option></select></label>
+          <label>Came via<select id="f-src"><option value="">All</option></select></label>
+          <label>Device<select id="f-device"><option value="">All</option></select></label>
+          <label>Browser<select id="f-browser"><option value="">All</option></select></label>
+          <label>Book a demo<select id="f-demo"><option value="">Any</option><option value="yes">Clicked</option><option value="no">Didn't click</option></select></label>
+          <label>Engaged<select id="f-eng"><option value="0">Any</option><option value="10000">10 s or more</option><option value="60000">1 min or more</option><option value="180000">3 min or more</option></select></label>
+          <label class="m-search">Search<input id="f-q" type="search" placeholder="City, site, campaign"></label>
+          <button type="button" class="m-btn m-btn-quiet" id="f-clear">Clear</button>
+        </div>
+
+        <div class="m-sum" id="vsum" aria-live="polite"></div>
+
+        <div class="m-sub">
+          <div class="m-sub-head">
+            <h3>Summary of these visits</h3>
+            <label>Group by<select id="group-by">
+              <option value="country">Country</option><option value="city">City</option><option value="src">Came via</option>
+              <option value="utm">Campaign</option><option value="device">Device</option><option value="browser">Browser</option>
+              <option value="os">Operating system</option><option value="screen">Screen width</option><option value="lang">Language</option>
+              <option value="page">First page</option><option value="day">Day</option><option value="weekday">Day of week</option><option value="hour">Hour of day</option>
+            </select></label>
+          </div>
+          <div class="m-table-wrap" id="groups"></div>
+        </div>
+
+        <div class="m-sub">
+          <div class="m-sub-head"><h3>Each visit</h3><span class="m-muted m-small">Click a column title to sort</span></div>
+          <div class="m-table-wrap" id="visits"></div>
+          <div class="m-pager" id="pager" hidden>
+            <button type="button" class="m-btn" id="newer">Previous</button>
+            <span class="m-muted m-small" id="page-note"></span>
+            <button type="button" class="m-btn" id="older">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="m-foot m-muted">
+        <p id="store-use"></p>
+        <label class="m-check"><input type="checkbox" id="ignore"> Don't count my visits from this browser</label>
+        <p>Counted without cookies and without storing IP addresses. Bots, link previews and browsers that ask not to be tracked are not counted, so real traffic can be a little higher.</p>
+      </section>
+    </div>
+  </main>
+
+  <div class="m-tip" id="tip" role="status" hidden></div>
+  <script src="/k7q2x/app.js" defer></script>
+</body>
+</html>
