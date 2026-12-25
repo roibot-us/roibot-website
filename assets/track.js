@@ -102,7 +102,7 @@
     send({ t: "eng", ms: delta, sc: newMarks.splice(0), sec: newSecs.splice(0) });
     touch();
   }
-  setInterval(flush, 15000);
+  setInterval(flush, 30000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
   window.addEventListener("pagehide", flush);
 

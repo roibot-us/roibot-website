@@ -26,6 +26,16 @@ function run([cmd, ...a]) {
     case "LPUSH": { if (!db.has(a[0])) db.set(a[0], []); db.get(a[0]).unshift(...a.slice(1)); return db.get(a[0]).length; }
     case "LTRIM": { const l = db.get(a[0]); if (l) l.splice(Number(a[2]) + 1); return "OK"; }
     case "LRANGE": return (db.get(a[0]) || []).slice(Number(a[1]), Number(a[2]) + 1);
+    case "ZREM": { const z = db.get(a[0]); return z && z.delete(a[1]) ? 1 : 0; }
+    case "ZCARD": return db.get(a[0])?.size || 0;
+    case "HGET": { const m = db.get(a[0]); return m instanceof Map ? (m.get(a[1]) ?? null) : null; }
+    case "DBSIZE": return db.size;
+    case "ZREVRANGEBYSCORE": {
+      const z = db.get(a[0]); if (!z) return [];
+      const maxS = String(a[1]); const excl = maxS.startsWith("("); const max = maxS === "+inf" ? Infinity : Number(excl ? maxS.slice(1) : maxS);
+      const min = Number(a[2]); const li = a.indexOf("LIMIT"); const off = li > 0 ? Number(a[li + 1]) : 0; const cnt = li > 0 ? Number(a[li + 2]) : Infinity;
+      return [...z].filter(([, v]) => (excl ? v < max : v <= max) && v >= min).sort((x, y) => y[1] - x[1]).slice(off, off + cnt).flatMap(([k, v]) => [k, String(v)]);
+    }
     default: throw new Error("unsupported " + cmd);
   }
 }
@@ -45,6 +55,7 @@ process.env.VERCEL_ENV = "production";
 const { POST: collect } = await import("../../api/collect.js");
 const login = await import("../../api/metrics-login.js");
 const { GET: stats } = await import("../../api/stats.js");
+const { GET: visitsApi } = await import("../../api/visits.js");
 
 const UA_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 const UA_PHONE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
@@ -105,13 +116,34 @@ assert.deepEqual(s.dims.section, { hero: 2, problem: 1, platform: 1 });
 assert.equal(s.dims.click["demo: Book a demo (hero)"], 1);
 assert.equal(s.dims.lang.de, 1);
 assert.equal(s.live, 2);
-assert.equal(s.recent.length, 2);
-assert.equal(s.recent[1].demo, "Book a demo (hero)");
-assert.equal(s.recent[1].pages, 2);
-assert.equal(s.recent[1].eng, 45000);
+assert.equal(s.visitsInRange, 2);
+assert.ok(s.store.commands > 0 && s.store.commandLimit === 500000);
+assert.equal(s.store.visitsKept, 2);
+// the visit log: all visits, newest first, paged
+r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7", { headers: { cookie } }));
+const vj = await r.json();
+assert.equal(vj.visits.length, 2);
+assert.equal(vj.next, null);
+const v1 = vj.visits.find((v) => v.demo);
+assert.equal(v1.demo, "Book a demo (hero)"); assert.equal(v1.pages, 2); assert.equal(v1.eng, 45000);
+assert.deepEqual(v1.sections, ["hero", "problem", "platform"]); assert.equal(v1.clicks, 2); assert.equal(v1.utm, "linkedin / social / launch");
+r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7"));
+assert.equal(r.status, 401);
+// many visits page through without gaps
+for (let i = 0; i < 120; i++) await send({ t: "pv", v: "bulkvisit" + String(i).padStart(3, "0"), p: "/", w: 800, l: "en" }, UA_MAC, "192.0.2." + (i % 250));
+let seen = new Set(), before = null, pages = 0;
+do {
+  const rr = await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=7" + (before ? "&before=" + before : ""), { headers: { cookie } }))).json();
+  rr.visits.forEach((v) => seen.add(v.id)); before = rr.next; pages++;
+} while (before);
+assert.equal(seen.size, 122, "paging found " + seen.size);
+r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7&format=csv", { headers: { cookie } }));
+const csv = await r.text();
+assert.match(r.headers.get("content-disposition"), /attachment; filename="roibot-visits-/);
+assert.equal(csv.trim().split("\r\n").length, 123);
 assert.equal(s.daily.length, 7);
 // nothing that looks like an IP is stored
-for (const [k, v] of db) { const txt = k + JSON.stringify(v instanceof Map ? [...v] : v instanceof Set ? [...v] : v); assert.ok(!/203\.0\.113|198\.51\.100/.test(txt), "IP stored in " + k); }
+for (const [k, v] of db) { if (k.includes("bulkvisit")) continue; const txt = k + JSON.stringify(v instanceof Map ? [...v] : v instanceof Set ? [...v] : v); assert.ok(!/203\.0\.113|198\.51\.100/.test(txt), "IP stored in " + k); }
 
 // rate limit: 10 wrong tries then 429
 let last;

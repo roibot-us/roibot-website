@@ -136,3 +136,29 @@ export function json(body, status = 200, headers = {}) {
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...headers },
   });
 }
+
+// ---------- free-plan guard ----------
+// Upstash's free plan allows 500,000 commands a month. Every pipeline adds one to a monthly
+// counter, so the metrics page can show how much is used, and counting pauses at 95%
+// (until the 1st of next month) instead of running into the limit.
+export const MONTHLY_COMMANDS = 500000;
+export const PAUSE_AT = 0.95;
+const monthFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" });
+export const usageKey = (d = new Date()) => P + "usage:" + monthFmt.format(d);
+
+// Like redis(), but counts the commands. Returns { used, results }.
+export async function counted(commands) {
+  const key = usageKey();
+  const r = await redis([["HINCRBY", key, "cmds", commands.length + 2], ["EXPIRE", key, 60 * 60 * 24 * 70], ...commands]);
+  return { used: Number(r[0]) || 0, results: r.slice(2) };
+}
+
+// Midnight in the site owner's time zone, as a timestamp, for a "YYYY-MM-DD" day.
+export function startOfDay(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  for (const h of [7, 8, 6, 9]) {
+    const t = Date.UTC(y, m - 1, d, h);
+    if (dayOf(new Date(t)) === day && dayOf(new Date(t - 1)) !== day) return t;
+  }
+  return Date.UTC(y, m - 1, d, 8);
+}

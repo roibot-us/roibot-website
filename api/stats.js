@@ -1,5 +1,5 @@
 // Returns the visitor metrics for the metrics page. Needs a signed-in session.
-import { P, json, redis, storeConfig, hasSession, lastDays, TZ } from "./_lib.js";
+import { P, json, counted, storeConfig, hasSession, lastDays, startOfDay, usageKey, TZ, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
 
 const DIMS = ["page", "entry", "ref", "utm", "country", "city", "device", "browser", "os", "screen", "lang", "hour", "section", "scroll", "reach", "click"];
 
@@ -13,7 +13,7 @@ export async function GET(req) {
   if (!hasSession(req)) return json({ error: "signed-out" }, 401);
   if (!storeConfig()) return json({ error: "no-store" }, 503);
   const url = new URL(req.url);
-  const n = Math.max(1, Math.min(90, parseInt(url.searchParams.get("days") || "30", 10) || 30));
+  const n = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
   const days = lastDays(n);
 
   const cmds = [];
@@ -22,10 +22,17 @@ export async function GET(req) {
     DIMS.forEach((k) => cmds.push(["HGETALL", P + "d:" + d + ":" + k]));
   });
   const now = Date.now();
-  cmds.push(["ZCOUNT", P + "live", now - 5 * 60 * 1000, "+inf"], ["LRANGE", P + "recent", 0, 49]);
+  const since = startOfDay(days[0]);
+  cmds.push(
+    ["ZCOUNT", P + "live", now - 5 * 60 * 1000, "+inf"],
+    ["ZCOUNT", P + "visits", since, "+inf"],
+    ["ZCARD", P + "visits"],
+    ["HGET", usageKey(), "cmds"],
+    ["DBSIZE"],
+  );
 
   try {
-    const r = await redis(cmds);
+    const { results: r } = await counted(cmds);
     const per = 2 + DIMS.length;
     const totals = {};
     const dims = Object.fromEntries(DIMS.map((k) => [k, {}]));
@@ -41,23 +48,15 @@ export async function GET(req) {
       });
       return { day: d, uv, pv: t.pv || 0, visits: t.visits || 0, demo: t.demo || 0 };
     });
-    const live = Number(r[days.length * per]) || 0;
-    const ids = (r[days.length * per + 1] || []).slice(0, 50);
-
-    let recent = [];
-    if (ids.length) {
-      const vr = await redis(ids.map((id) => ["HGETALL", P + "v:" + id]));
-      recent = vr.map((x) => {
-        const o = {};
-        if (Array.isArray(x)) for (let i = 0; i < x.length; i += 2) o[x[i]] = x[i + 1];
-        return o;
-      }).filter((o) => o.t).map((o) => ({
-        t: Number(o.t), page: o.page, src: o.src, place: o.place, dev: o.dev,
-        eng: Number(o.eng) || 0, scroll: Number(o.scroll) || 0, demo: o.demo || "", pages: Number(o.pages) || 1,
-        sections: Object.keys(o).filter((k) => k.startsWith("s:")).length,
-      }));
-    }
-    return json({ tz: TZ, days: n, from: days[0], to: days[days.length - 1], totals, daily, dims, live, recent, test: !P.startsWith("ra:") });
+    const at = days.length * per;
+    const store = {
+      commands: Number(r[at + 3]) || 0, commandLimit: MONTHLY_COMMANDS, pauseAt: PAUSE_AT,
+      visitsKept: Number(r[at + 2]) || 0, keys: Number(r[at + 4]) || 0,
+      // about 1 KB per kept visit plus small daily counters; the free plan holds 250 MB
+      estMB: Math.round(((Number(r[at + 2]) || 0) * 1 + (Number(r[at + 4]) || 0) * 0.2) / 102.4) / 10, storageLimitMB: 250,
+    };
+    return json({ tz: TZ, days: n, from: days[0], to: days[days.length - 1], since, totals, daily, dims,
+      live: Number(r[at]) || 0, visitsInRange: Number(r[at + 1]) || 0, store, test: !P.startsWith("ra:") });
   } catch (err) {
     return json({ error: "store-error" }, 502);
   }

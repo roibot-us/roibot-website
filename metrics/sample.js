@@ -29,11 +29,13 @@ window.ROIBOT_SAMPLE = (function () {
       section: { hero: visits, problem: Math.round(visits * .74), platform: Math.round(visits * .6), product: Math.round(visits * .51), results: Math.round(visits * .4), solutions: Math.round(visits * .31), trust: Math.round(visits * .25), company: Math.round(visits * .21), contact: Math.round(visits * .18) },
       click: { "demo: Book a demo (hero)": 14, "demo: Book a demo (header)": 9, "demo: Book a demo (contact section)": 6, "tab: Metrics": 57, "nav: Product (header)": 44, "ui: Floor pause/play": 12, "mail: Email link (footer)": 4 }
     },
-    recent: [
-      { t: Date.now() - 4 * 60000, place: "Atlanta, US", src: "linkedin.com", dev: "Desktop · Chrome · Windows", eng: 212000, scroll: 100, sections: 9, demo: "Book a demo (hero)" },
-      { t: Date.now() - 19 * 60000, place: "Bengaluru, IN", src: "google.com", dev: "Phone · Chrome · Android", eng: 41000, scroll: 50, sections: 4, demo: "" },
-      { t: Date.now() - 52 * 60000, place: "San Jose, US", src: "Direct", dev: "Desktop · Safari · macOS", eng: 6000, scroll: 0, sections: 1, demo: "" },
-      { t: Date.now() - 95 * 60000, place: "Munich, DE", src: "linkedin.com", dev: "Phone · Safari · iOS", eng: 88000, scroll: 75, sections: 6, demo: "" }
+    visitsInRange: visits,
+    store: { commands: 61240, commandLimit: 500000, pauseAt: 0.95, visitsKept: visits, keys: 480, estMB: 1.3, storageLimitMB: 250 },
+    sampleVisits: [
+      { t: Date.now() - 4 * 60000, place: "Atlanta, US", src: "linkedin.com", dev: "Desktop · Chrome · Windows", eng: 212000, scroll: 100, sections: ["hero", "problem", "platform", "product", "results", "solutions", "trust", "company", "contact"], clicks: 3, demo: "Book a demo (hero)" },
+      { t: Date.now() - 19 * 60000, place: "Bengaluru, IN", src: "google.com", dev: "Phone · Chrome · Android", eng: 41000, scroll: 50, sections: ["hero", "problem", "platform", "product"], clicks: 1, demo: "" },
+      { t: Date.now() - 52 * 60000, place: "San Jose, US", src: "Direct", dev: "Desktop · Safari · macOS", eng: 6000, scroll: 0, sections: ["hero"], clicks: 0, demo: "" },
+      { t: Date.now() - 95 * 60000, place: "Munich, DE", src: "linkedin.com", dev: "Phone · Safari · iOS", eng: 88000, scroll: 75, sections: ["hero", "problem", "platform", "product", "results", "solutions"], clicks: 2, demo: "" }
     ]
   };
 })();

@@ -36,6 +36,7 @@ assets/track.js          runs on each page: page view, engaged time, scroll dept
 api/collect.js           receives those events and adds them to daily counts
 api/metrics-login.js     password sign-in for the metrics page (sets a signed, HttpOnly cookie for 7 days)
 api/stats.js             the numbers for the metrics page, only when signed in
+api/visits.js            every visit in a date range, 50 to a page, or all as a CSV file, only when signed in
 metrics/                 the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
 privacy/                 the privacy note that tells visitors how counting works
 tools/test/api-test.mjs  local test of the functions with a stand-in store: node tools/test/api-test.mjs
@@ -53,3 +54,8 @@ Only www.roibot.us and roibot.us are counted. Preview builds count only with `?t
 in the address, and they write to separate test keys. No IP address is stored: a visitor is a
 one-way hash of IP and browser with a random salt that changes daily, so "visitors" are counted per day.
 Browsers that send Global Privacy Control or Do Not Track are not counted, and neither are bots.
+Daily totals and each visit's record are kept for about 13 months.
+
+Free-plan guard: every store call adds to a monthly command counter. The metrics page shows
+the month's use and warns from 80%; at 95% counting pauses until the next month (the site keeps working).
+A visit costs about 50 commands if the visitor leaves at once and about 130 for a 2-minute read with a click, so the free 500K covers roughly 4,000 to 8,000 visits a month.

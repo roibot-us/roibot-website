@@ -30,7 +30,7 @@
     if (/[?&]sample\b/.test(location.search) && !/(^|\.)roibot\.us$/.test(location.hostname)) {
       var sc = document.createElement("script");
       sc.src = "/metrics/sample.js";
-      sc.onload = function () { data = window.ROIBOT_SAMPLE; show("controls", true); render(data); };
+      sc.onload = function () { data = window.ROIBOT_SAMPLE; show("controls", true); render(data); startVisits(data); };
       document.head.appendChild(sc);
       return;
     }
@@ -81,7 +81,7 @@
       if (d.error === "no-store") { notice("Signed in. Visit counting isn't connected yet: the site needs its free Upstash Redis database linked in Vercel. Numbers appear here once it is."); return; }
       if (d.error) { notice("The metrics store didn't answer. Try Refresh in a minute."); return; }
       show("notice", false);
-      data = d; render(d);
+      data = d; render(d); startVisits(d);
     }).catch(function () { $("refresh").disabled = false; notice("Couldn't load the metrics. Try Refresh."); });
   }
 
@@ -140,7 +140,7 @@
     funnel("list-reach", [["10 s or more", 10], ["30 s or more", 30], ["1 min or more", 60], ["3 min or more", 180], ["10 min or more", 600]].map(function (x) { return [x[0], d.dims.reach[String(x[1])] || 0]; }), visits);
     funnel("list-section", Object.keys(SECTION_NAMES).map(function (s) { return [SECTION_NAMES[s], d.dims.section[s] || 0]; }), visits);
     list("list-click", d.dims.click, null, "No clicks yet.", null, "clicks");
-    recent(d.recent);
+    storeUse(d);
   }
 
   function sorted(obj) { return Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
@@ -258,16 +258,52 @@
     e.target.textContent = on ? "Show as chart" : "Show as table";
   });
 
-  function recent(list) {
-    var w = $("recent"); w.textContent = "";
-    if (!list.length) { w.appendChild(el("p", "m-empty", "No visits yet.")); return; }
+  // ---------- every visit, a page at a time ----------
+  var cursors = [null], pageIx = 0;
+  var SECTION_SHORT = { hero: "Top", problem: "Problem", platform: "Platform", product: "Product", results: "Results", solutions: "Solutions", trust: "Trust", company: "Company", contact: "Contact" };
+  function placeName(p) { p = p || ""; var i = p.lastIndexOf(", "); return i > 0 ? p.slice(0, i) + ", " + countryName(p.slice(i + 2)) : countryName(p); }
+  function visitsTable(list) {
+    var w = $("visits"); w.textContent = "";
+    if (!list.length) { w.appendChild(el("p", "m-empty", "No visits in this range yet.")); return; }
     var tf = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    w.appendChild(table(["When (PT)", "From", "Came via", "Device", "Engaged", "Scrolled", "Sections", "Book a demo"], list.map(function (v) {
-      var place = v.place || "";
-      var i = place.lastIndexOf(", ");
-      place = i > 0 ? place.slice(0, i) + ", " + countryName(place.slice(i + 2)) : countryName(place);
-      return [tf.format(new Date(v.t)), place, v.src || "Direct", v.dev || "", v.eng ? dur(v.eng) : "under 1 s", v.scroll ? v.scroll + "%" : "top only", String(v.sections), v.demo ? "Yes" : ""];
-    })));
+    var tb = table(["When (PT)", "From", "Came via", "Device", "Engaged", "Scrolled", "Sections seen", "Clicks", "Book a demo"], list.map(function (v) {
+      var secs = Array.isArray(v.sections) ? v.sections.map(function (x) { return SECTION_SHORT[x] || x; }).join(", ") : String(v.sections || "");
+      return [tf.format(new Date(v.t)), placeName(v.place), v.src || "Direct", v.dev || "", v.eng ? dur(v.eng) : "under 1 s", v.scroll ? v.scroll + "%" : "top only", secs || "–", String(v.clicks || 0), v.demo ? "Yes" : ""];
+    }));
+    Array.prototype.forEach.call(tb.querySelectorAll("tbody td:nth-child(7)"), function (td) { td.className = "m-wrap-cell"; });
+    w.appendChild(tb);
+  }
+  function visitsPage() {
+    var size = 50, from = pageIx * size + 1;
+    $("pager").hidden = true;
+    api("/api/visits?days=" + days + (cursors[pageIx] ? "&before=" + cursors[pageIx] : "")).then(function (r) {
+      if (r._status === 401) return load();
+      if (r.error) { $("visits").textContent = "Couldn't load the visits. Try Refresh."; return; }
+      visitsTable(r.visits);
+      cursors[pageIx + 1] = r.next;
+      var total = data ? data.visitsInRange : 0;
+      $("page-note").textContent = r.visits.length ? "Visits " + nf.format(from) + " to " + nf.format(from + r.visits.length - 1) + " of " + nf.format(total) : "";
+      $("newer").disabled = pageIx === 0;
+      $("older").disabled = !r.next;
+      $("pager").hidden = !(pageIx > 0 || r.next);
+    }).catch(function () { $("visits").textContent = "Couldn't load the visits. Try Refresh."; });
+  }
+  $("newer").addEventListener("click", function () { if (pageIx > 0) { pageIx--; visitsPage(); $("visits-card").scrollIntoView({ block: "start" }); } });
+  $("older").addEventListener("click", function () { if (cursors[pageIx + 1]) { pageIx++; visitsPage(); $("visits-card").scrollIntoView({ block: "start" }); } });
+  function startVisits(d) {
+    $("visits-note").textContent = nf.format(d.visitsInRange || 0) + " visits in this range, newest first. Each visit is kept for about 13 months.";
+    $("csv").href = "/api/visits?days=" + days + "&format=csv";
+    if (d.sample) { visitsTable(d.sampleVisits || []); $("pager").hidden = true; $("csv").removeAttribute("href"); return; }
+    cursors = [null]; pageIx = 0; visitsPage();
+  }
+
+  function storeUse(d) {
+    var s = d.store; if (!s) return;
+    var used = s.commands / s.commandLimit;
+    $("store-use").textContent = "Free store use this month: " + nf.format(s.commands) + " of " + nf.format(s.commandLimit) + " commands (" + Math.round(used * 100) + "%) · about " + s.estMB + " MB of " + s.storageLimitMB + " MB stored · " + nf.format(s.visitsKept) + " visits kept.";
+    var n = $("notice");
+    if (used >= s.pauseAt) { n.textContent = "Counting is paused until the 1st of next month: the free store's monthly allowance is almost used up. The site itself keeps working."; n.className = "m-card m-notice m-warn"; show("notice", true); }
+    else if (used >= 0.8 || s.estMB >= s.storageLimitMB * 0.8) { n.textContent = "The free store is over 80% used (" + Math.round(used * 100) + "% of this month's commands, about " + s.estMB + " MB stored). Counting pauses at 95% until the next month starts."; n.className = "m-card m-notice m-warn"; show("notice", true); }
   }
 
   var rt;

@@ -92,3 +92,7 @@ main { padding: 24px 0 48px; display: grid; gap: 18px; }
 
 @media (max-width: 900px) { .m-kpis { grid-template-columns: repeat(2, 1fr); } .m-grid { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .m-kpi-value { font-size: 24px; } .m-range button { padding: 6px 9px; } }
+
+.m-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.m-warn { border-left-color: #f97316; }
+.m-table td.m-wrap-cell { white-space: normal; min-width: 160px; }
