@@ -1,0 +1,6 @@
+{
+  "name": "roibot-website",
+  "private": true,
+  "type": "module",
+  "description": "ROIBOT.us site. Static pages plus three small functions in api/ for visitor metrics. No dependencies."
+}

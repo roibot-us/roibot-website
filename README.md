@@ -26,3 +26,30 @@ them as simulated.
 The hero background and the product views are illustrations built for this page from the demo
 scenario. They are not screenshots of a customer deployment. The pictures in assets/img are
 3D illustrations of generic scenes, made with tools/render.
+
+## Visitor metrics
+
+The site counts its own visits, without cookies, and shows them on a private page at `/metrics/`.
+
+```
+assets/track.js          runs on each page: page view, engaged time, scroll depth, sections seen, clicks
+api/collect.js           receives those events and adds them to daily counts
+api/metrics-login.js     password sign-in for the metrics page (sets a signed, HttpOnly cookie for 7 days)
+api/stats.js             the numbers for the metrics page, only when signed in
+metrics/                 the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
+privacy/                 the privacy note that tells visitors how counting works
+tools/test/api-test.mjs  local test of the functions with a stand-in store: node tools/test/api-test.mjs
+```
+
+It needs two things in the Vercel project, neither of which is in this repository:
+
+1. **A Redis store**: Upstash for Redis from the Vercel Marketplace (free plan: 500K commands a month),
+   connected to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **The password**: an environment variable `METRICS_PASSWORD`, set by the site owner in
+   Project Settings > Environment Variables, marked Sensitive. Redeploy after adding or changing it.
+   Changing it signs everyone out.
+
+Only www.roibot.us and roibot.us are counted. Preview builds count only with `?track=test`
+in the address, and they write to separate test keys. No IP address is stored: a visitor is a
+one-way hash of IP and browser with a random salt that changes daily, so "visitors" are counted per day.
+Browsers that send Global Privacy Control or Do Not Track are not counted, and neither are bots.

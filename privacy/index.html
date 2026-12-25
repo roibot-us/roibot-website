@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy | ROIBOT.us</title>
+  <meta name="description" content="How ROIBOT.us counts visits to its website.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .legal { padding: 72px 0 88px; }
+    .legal .wrap { max-width: 760px; }
+    .legal h1 { font-size: clamp(32px, 5vw, 44px); margin-bottom: 12px; }
+    .legal h2 { font-size: 21px; margin: 34px 0 10px; }
+    .legal p, .legal li { color: var(--muted); }
+    .legal ul { list-style: disc; padding-left: 22px; display: grid; gap: 6px; }
+    .legal a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="ROIBOT.us home">
+        <img class="brand-mark" src="/assets/favicon.svg" width="32" height="32" alt="">
+        <span>ROIBOT<em>.us</em></span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="/">Back to the site</a>
+    </div>
+  </header>
+  <main class="legal" id="main">
+    <div class="wrap">
+      <h1>Privacy</h1>
+      <p>Last updated December 25, 2026.</p>
+
+      <h2>How we count visits</h2>
+      <p>We count visits to roibot.us so we know which pages help people and where visitors come from. We do this without cookies and without storing anything on your device that follows you.</p>
+      <ul>
+        <li>We record the page you view, the site that sent you (for example a search engine), the country and city that your connection points to, your type of device, browser and operating system, your screen width and language, and how long and how far you read.</li>
+        <li>We count clicks on buttons and links on our pages, such as Book a demo.</li>
+        <li>To tell visitors apart for one day, we make a one-way code from your IP address and browser with a secret that changes every day. We never store your IP address, and the code can't be traced back to you or linked across days.</li>
+        <li>Your browser keeps a random visit number in session storage for 30 minutes of activity, so one visit isn't counted twice. It's deleted when you close the tab.</li>
+        <li>We don't sell or share this data, and we don't use it for advertising. Daily totals are kept for about 13 months. The short record of each visit is deleted after 3 days.</li>
+      </ul>
+
+      <h2>Turning it off</h2>
+      <p>If your browser sends Global Privacy Control or Do Not Track, we don't count your visit at all.</p>
+
+      <h2>Where it runs</h2>
+      <p>The site is hosted by Vercel, and the counts are kept in a database run by Upstash. Our hosting provider may keep its own short-term server logs to run the service.</p>
+
+      <h2>Email</h2>
+      <p>If you email us, for example to book a demo, we use your message only to reply to you.</p>
+
+      <h2>Questions</h2>
+      <p>Write to <a href="mailto:contact@roibot.us">contact@roibot.us</a>.</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-base">
+      <span>© 2026 ROIBOT.us</span>
+      <a href="/">roibot.us</a>
+    </div>
+  </footer>
+  <script src="/assets/track.js" defer></script>
+</body>
+</html>
