@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/metrics(.*)",
+      "source": "/k7q2x(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

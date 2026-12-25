@@ -29,15 +29,15 @@ scenario. They are not screenshots of a customer deployment. The pictures in ass
 
 ## Visitor metrics
 
-The site counts its own visits, without cookies, and shows them on a private page at `/metrics/`.
+The site counts its own visits, without cookies, and shows them on a private page at `/k7q2x/` (a deliberately meaningless address; the password is what protects it).
 
 ```
 assets/track.js          runs on each page: page view, engaged time, scroll depth, sections seen, clicks
 api/collect.js           receives those events and adds them to daily counts
-api/metrics-login.js     password sign-in for the metrics page (sets a signed, HttpOnly cookie for 7 days)
+api/session.js           password sign-in for the metrics page (sets a signed, HttpOnly cookie for 7 days)
 api/stats.js             the numbers for the metrics page, only when signed in
 api/visits.js            every visit in a date range, 50 to a page, or all as a CSV file, only when signed in
-metrics/                 the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
+k7q2x/                   the metrics page itself (sample.js shows made-up numbers with ?sample, never on roibot.us)
 tools/test/api-test.mjs  local test of the functions with a stand-in store: node tools/test/api-test.mjs
 ```
 

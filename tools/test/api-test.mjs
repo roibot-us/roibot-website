@@ -53,7 +53,7 @@ process.env.METRICS_PASSWORD = "local-test-only";
 process.env.VERCEL_ENV = "production";
 
 const { POST: collect } = await import("../../api/collect.js");
-const login = await import("../../api/metrics-login.js");
+const login = await import("../../api/session.js");
 const { GET: stats } = await import("../../api/stats.js");
 const { GET: visitsApi } = await import("../../api/visits.js");
 
@@ -84,9 +84,9 @@ assert.equal(r.status, 204);
 // stats needs a session
 r = await stats(new Request("https://www.roibot.us/api/stats?days=7"));
 assert.equal(r.status, 401);
-r = await login.POST(new Request("https://www.roibot.us/api/metrics-login", { method: "POST", body: JSON.stringify({ password: "wrong" }), headers: { "x-forwarded-for": "1.2.3.4" } }));
+r = await login.POST(new Request("https://www.roibot.us/api/session", { method: "POST", body: JSON.stringify({ password: "wrong" }), headers: { "x-forwarded-for": "1.2.3.4" } }));
 assert.equal(r.status, 401);
-r = await login.POST(new Request("https://www.roibot.us/api/metrics-login", { method: "POST", body: JSON.stringify({ password: "local-test-only" }), headers: { "x-forwarded-for": "1.2.3.4" } }));
+r = await login.POST(new Request("https://www.roibot.us/api/session", { method: "POST", body: JSON.stringify({ password: "local-test-only" }), headers: { "x-forwarded-for": "1.2.3.4" } }));
 assert.equal(r.status, 200);
 const setCookie = r.headers.get("set-cookie");
 assert.match(setCookie, /HttpOnly; Secure; SameSite=Strict/);
@@ -147,7 +147,7 @@ for (const [k, v] of db) { if (k.includes("bulkvisit")) continue; const txt = k 
 
 // rate limit: 10 wrong tries then 429
 let last;
-for (let i = 0; i < 11; i++) last = await login.POST(new Request("https://x/api/metrics-login", { method: "POST", body: JSON.stringify({ password: "nope" }), headers: { "x-forwarded-for": "9.9.9.9" } }));
+for (let i = 0; i < 11; i++) last = await login.POST(new Request("https://x/api/session", { method: "POST", body: JSON.stringify({ password: "nope" }), headers: { "x-forwarded-for": "9.9.9.9" } }));
 assert.equal(last.status, 429);
 console.log("all metrics API checks passed");
 srv.close();

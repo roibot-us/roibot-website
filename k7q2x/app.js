@@ -1,4 +1,4 @@
-/* ROIBOT.us visitor metrics page. Talks only to /api/metrics-login and /api/stats. */
+/* ROIBOT.us visitor metrics page. Talks only to /api/session and /api/stats. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -29,12 +29,12 @@
     // Layout preview with made-up numbers, only away from the real site.
     if (/[?&]sample\b/.test(location.search) && !/(^|\.)roibot\.us$/.test(location.hostname)) {
       var sc = document.createElement("script");
-      sc.src = "/metrics/sample.js";
+      sc.src = "/k7q2x/sample.js";
       sc.onload = function () { data = window.ROIBOT_SAMPLE; show("controls", true); render(data); startVisits(data); };
       document.head.appendChild(sc);
       return;
     }
-    api("/api/metrics-login").then(function (s) {
+    api("/api/session").then(function (s) {
       if (s._status !== 200) return notice("The metrics service isn't running on this deployment.");
       if (!s.passwordSet) return notice("Sign-in isn't set up yet. The site owner sets the password in the hosting settings.");
       if (!s.signedIn) { show("login", true); $("pw").focus(); return; }
@@ -47,7 +47,7 @@
     e.preventDefault();
     var btn = e.target.querySelector("button");
     btn.disabled = true; $("login-error").textContent = "";
-    api("/api/metrics-login", { method: "POST", body: JSON.stringify({ password: $("pw").value }) }).then(function (r) {
+    api("/api/session", { method: "POST", body: JSON.stringify({ password: $("pw").value }) }).then(function (r) {
       btn.disabled = false;
       if (r.ok) { $("pw").value = ""; show("login", false); try { localStorage.setItem("roibot-metrics-ignore", "1"); } catch (err) {} load(); return; }
       $("login-error").textContent = r.error === "too-many-tries" ? "Too many tries. Wait 15 minutes and try again." : r.error === "password-not-set" ? "Sign-in isn't set up yet." : "That password isn't right.";
@@ -55,7 +55,7 @@
   });
 
   $("logout").addEventListener("click", function () {
-    api("/api/metrics-login", { method: "DELETE" }).then(function () { location.reload(); });
+    api("/api/session", { method: "DELETE" }).then(function () { location.reload(); });
   });
   $("refresh").addEventListener("click", function () { load(); });
   Array.prototype.forEach.call(document.querySelectorAll(".m-range button"), function (b) {
