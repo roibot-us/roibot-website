@@ -128,7 +128,7 @@
     sum.appendChild(el("span", "iv-pill " + (r.submitted ? "ok" : "mid"), r.submitted ? "Sent" : "Saved, not sent"));
     sum.appendChild(el("span", "iv-pill", r.source === "open-link" ? "Open link" : (r.mode === "short" ? "Short form" : "Full form")));
     var n = Object.keys(r.answers || {}).length, m = Object.keys(r.numbers || {}).length;
-    sum.appendChild(el("span", "m-muted m-small", n + " answers, " + m + " numbers, " + when(r.updated)));
+    sum.appendChild(el("span", "m-muted m-small", n + (n === 1 ? " answer, " : " answers, ") + m + (m === 1 ? " number, " : " numbers, ") + when(r.updated)));
     det.appendChild(sum);
     var body = el("div", "iv-body");
     var who = [c.role, c.email].filter(Boolean).join(" · ");
