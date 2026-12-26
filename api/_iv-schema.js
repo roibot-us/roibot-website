@@ -51,10 +51,10 @@ export const NUMBER_GROUPS = [
   { title: "Building and layout", fields: [
     { id: "site_sqft", label: "Building size", unit: "sq ft", type: "num" },
     { id: "pick_area_sqft", label: "Picking area size", unit: "sq ft", type: "num" },
-    { id: "aisles", label: "Number of pick aisles", unit: "aisles", type: "num" },
+    { id: "aisles", label: "Number of pick aisles", type: "num" },
     { id: "aisle_length_ft", label: "Typical aisle length", unit: "ft", type: "num" },
     { id: "storage_type", label: "Storage", type: "choice", options: ["Shelving", "Pallet rack", "Carton flow", "Mixed", "Other"] },
-    { id: "skus_active", label: "Active SKUs", unit: "SKUs", type: "num" },
+    { id: "skus_active", label: "Active SKUs", type: "num" },
     { id: "heavy_share", label: "Share of units over 50 lb", unit: "%", type: "num" },
   ] },
   { title: "Orders and volume", fields: [
@@ -68,7 +68,7 @@ export const NUMBER_GROUPS = [
   { title: "People and cost", fields: [
     { id: "pick_method", label: "How orders are picked", type: "choice", options: ["One order at a time", "Batch", "Zone", "Cluster (cart)", "Goods-to-person", "Mixed"] },
     { id: "pickers_per_shift", label: "Pickers on a normal shift", unit: "people", type: "num" },
-    { id: "shifts_per_day", label: "Shifts a day", unit: "shifts", type: "num" },
+    { id: "shifts_per_day", label: "Shifts a day", type: "num" },
     { id: "hours_per_shift", label: "Hours a shift", unit: "hours", type: "num" },
     { id: "loaded_cost_hour", label: "Loaded labor cost", unit: "$/hour", type: "num" },
     { id: "units_per_labor_hour", label: "Units picked per labor hour now", unit: "units/hour", type: "num" },

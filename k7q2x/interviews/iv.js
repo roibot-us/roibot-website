@@ -19,6 +19,29 @@
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { tip("Link copied"); }, function () { window.prompt("Copy this link", text); });
   }
 
+  // Layout preview with made-up people and answers (?sample), only away from the real site.
+  if (/[?&]sample\b/.test(location.search) && !/(^|\.)roibot\.us$/.test(location.hostname)) {
+    api("/api/iv-form").then(function (pub) {
+      var now = Date.now(), H = 3600000;
+      var schema = Object.assign({}, pub.schema, { tests: { B2: ["H1"], B3: ["H2"], E1: ["H7"], R3: ["H11"] } });
+      data = { sample: true, keepDays: 400, schema: schema,
+        invites: [
+          { token: "SAMPLEaaaaaaaaaa", name: "Jordan Lee", company: "Example Fulfillment", role: "VP of operations", mode: "short", created: now - 50 * H, opened: now - 30 * H, submitted: now - 28 * H, notes: "Made-up person for this preview." },
+          { token: "SAMPLEbbbbbbbbbb", name: "Sam Ortiz", company: "Sample 3PL", mode: "full", created: now - 20 * H, opened: now - 3 * H },
+          { token: "SAMPLEcccccccccc", name: "Alex Kim", company: "Demo Logistics", mode: "short", created: now - 2 * H } ],
+        responses: [
+          { id: "SAMPLEaaaaaaaaaa", invite: "SAMPLEaaaaaaaaaa", source: "invite", mode: "short", submitted: now - 28 * H, updated: now - 28 * H,
+            contact: { name: "Jordan Lee", company: "Example Fulfillment", role: "VP of operations" },
+            answers: { B2: "Cost per order, fully loaded.", B3: "Under 18 months; most contracts are 3 years.", E1: "Maybe 40% by hand.", R3: "A few thousand dollars a site." },
+            numbers: { orders_normal_day: "1,200", orders_peak_day: "3k", pick_method: "Batch", loaded_cost_hour: "$24.50" },
+            parsed: { orders_normal_day: 1200, orders_peak_day: 3000, loaded_cost_hour: 24.5 }, note: "" },
+          { id: "oSAMPLEdddddddddd", source: "open-link", mode: "full", submitted: now - 5 * H, updated: now - 5 * H,
+            contact: { company: "Anonymous warehouse" }, answers: { R3: "Per site per year, like our WMS." }, numbers: {}, parsed: {} } ] };
+      show("controls", true); render(data); show("dash", true);
+    });
+    return;
+  }
+
   // ---------- sign in (same password as the metrics page) ----------
   api("/api/session").then(function (s) {
     if (s._status !== 200) return notice("The interview service isn't running on this deployment.");
