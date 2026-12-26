@@ -58,3 +58,25 @@ Daily totals and each visit's record are kept for about 13 months.
 Free-plan guard: every store call adds to a monthly command counter. The metrics page shows
 the month's use and warns from 80%; at 95% counting pauses until the next month (the site keeps working).
 A visit costs about 50 commands if the visitor leaves at once and about 130 for a 2-minute read with a click, so the free 500K covers roughly 4,000 to 8,000 visits a month.
+
+## Operator interviews
+
+Questions for 3PL and warehouse operators, the online side of the interview guide. Each person gets a private link
+with their name and an intro; they can save and come back, and every answer is kept for later processing.
+
+```
+interview/                      the public form: /interview/?k=<their link code>, or /interview/ as an open link for anyone
+k7q2x/interviews/               the private page (same password as the metrics page): make invites, read answers, download
+api/_iv-schema.js               the questions and number fields (same IDs as the guide), and which belief each question tests
+api/_iv.js                      store keys and shared helpers
+api/iv-form.js                  the public form's questions, and saving answers (at most 40 saves an hour from one network)
+api/iv-admin.js                 invites and answers, only when signed in
+api/iv-export.js                every set of answers as CSV or JSON, only when signed in
+tools/test/iv-test.mjs          local test with a stand-in store: node tools/test/iv-test.mjs
+```
+
+It uses the same Redis store and `METRICS_PASSWORD` as the visitor metrics; nothing new to set up. A link code is
+16 random characters; whoever holds the link can see and change that person's answers, so send each link only to its
+person. Invites and answers are kept about 13 months after their last change. Preview builds write to test keys,
+so answers given on a preview never mix with the real ones. The interview pages are not indexed by search engines and
+are not linked from the home page.

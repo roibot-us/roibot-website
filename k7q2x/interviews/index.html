@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Operator interviews | ROIBOT.us</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/k7q2x/app.css">
+  <link rel="stylesheet" href="/k7q2x/interviews/iv.css">
+</head>
+<body>
+  <header class="m-top">
+    <div class="m-wrap m-top-row">
+      <a class="brand" href="/" aria-label="ROIBOT.us home">
+        <img src="/assets/favicon.svg" width="30" height="30" alt="">
+        <span>ROIBOT<em>.us</em></span>
+        <span class="m-tag">Operator interviews</span>
+      </a>
+      <div class="m-controls" id="controls" hidden>
+        <a class="m-btn m-btn-quiet" href="/k7q2x/">Visitor metrics</a>
+        <button type="button" class="m-btn" id="refresh">Refresh</button>
+        <button type="button" class="m-btn m-btn-quiet" id="logout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="m-wrap" id="main">
+    <section class="m-login" id="login" hidden>
+      <form class="m-card m-login-card" id="login-form">
+        <h1>Operator interviews</h1>
+        <p class="m-muted">This page is private. It uses the same password as the visitor metrics page.</p>
+        <label for="pw">Password</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required>
+        <button class="m-btn m-btn-primary" type="submit">Sign in</button>
+        <p class="m-error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="m-card m-notice" id="notice" hidden></section>
+
+    <div id="dash" hidden>
+      <section class="m-kpis" id="kpis" aria-label="Totals"></section>
+
+      <section class="m-card" aria-labelledby="new-title">
+        <div class="m-card-head"><h2 id="new-title">Invite someone</h2><span class="m-muted m-small">Each person gets their own private link</span></div>
+        <form id="invite-form" class="iv-form">
+          <input type="hidden" name="token">
+          <div class="iv-grid">
+            <label>Name<input name="name" maxlength="80" placeholder="Jordan Lee"></label>
+            <label>Company<input name="company" maxlength="100" placeholder="Acme 3PL"></label>
+            <label>Role<input name="role" maxlength="80" placeholder="VP of operations"></label>
+            <label>Email <span class="m-muted">(only you see it)</span><input name="email" type="email" maxlength="120"></label>
+          </div>
+          <fieldset class="iv-mode">
+            <legend>Form</legend>
+            <label><input type="radio" name="mode" value="short" checked> Short: 10 questions and 12 numbers, about 10 minutes</label>
+            <label><input type="radio" name="mode" value="full"> Full: all 24 questions and 30 numbers, about 25 minutes</label>
+          </fieldset>
+          <label>Their intro <span class="m-muted">(shown at the top of their page; leave empty for the standard one)</span>
+            <textarea name="intro" rows="3" maxlength="1200"></textarea></label>
+          <label>Your notes <span class="m-muted">(private: how you know them, what to ask)</span>
+            <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          <div class="iv-actions">
+            <button type="button" class="m-btn m-btn-quiet" id="invite-cancel" hidden>Cancel</button>
+            <button type="submit" class="m-btn m-btn-primary" id="invite-save">Make their link</button>
+          </div>
+          <p class="m-error" id="invite-error" role="alert"></p>
+        </form>
+        <div class="iv-made" id="made" hidden>
+          <p><b id="made-who"></b> can answer at this link:</p>
+          <div class="iv-link"><input id="made-link" readonly aria-label="Their link"><button type="button" class="m-btn" id="made-copy">Copy</button></div>
+          <p class="m-small"><a id="made-mail" href="#">Start an email with the link</a> (opens your email app; nothing is sent until you send it)</p>
+        </div>
+      </section>
+
+      <section class="m-card" aria-labelledby="inv-title">
+        <div class="m-card-head"><h2 id="inv-title">Invites</h2><span class="m-muted m-small" id="open-note"></span></div>
+        <div class="m-table-wrap" id="invites"></div>
+      </section>
+
+      <section class="m-card" aria-labelledby="ans-title">
+        <div class="m-card-head">
+          <h2 id="ans-title">Answers</h2>
+          <span class="iv-dl"><a class="m-btn" href="/api/iv-export?format=csv">Download CSV</a> <a class="m-btn" href="/api/iv-export?format=json">Download JSON</a></span>
+        </div>
+        <p class="m-muted m-small" id="keep-note"></p>
+        <div id="answers"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="m-tip" id="tip" role="status" hidden></div>
+  <script src="/k7q2x/interviews/iv.js" defer></script>
+</body>
+</html>
