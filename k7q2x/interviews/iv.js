@@ -21,7 +21,7 @@
 
   // Layout preview with made-up people and answers (?sample), only away from the real site.
   if (/[?&]sample\b/.test(location.search) && !/(^|\.)roibot\.us$/.test(location.hostname)) {
-    api("/api/iv-form").then(function (pub) {
+    api("/api/iv-form?schema=1").then(function (pub) {
       var now = Date.now(), H = 3600000;
       var schema = Object.assign({}, pub.schema, { tests: { B2: ["H1"], B3: ["H2"], E1: ["H7"], R3: ["H11"] } });
       data = { sample: true, keepDays: 400, schema: schema, config: { openLink: false },

@@ -110,6 +110,7 @@ await post(admin.POST, "/api/iv-admin", { action: "switch", token: inv.token, on
 assert.equal((await form.GET(new Request(U + "/api/iv-form?k=" + inv.token))).status, 200);
 
 // the open link is off until the owner turns it on
+r = await form.GET(new Request(U + "/api/iv-form?schema=1")); assert.equal(r.status, 200); assert.ok((await r.json()).schema.sections);
 assert.equal((await form.GET(new Request(U + "/api/iv-form"))).status, 403);
 assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), answers: { A1: "x" } })).status, 403);
 r = await post(admin.POST, "/api/iv-admin", { action: "config", openLink: true }, C); assert.equal((await r.json()).config.openLink, true);

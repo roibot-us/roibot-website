@@ -30,7 +30,8 @@ async function botCheck(req) {
 
 export async function GET(req) {
   if (!storeConfig()) return json({ error: "no-store" }, 503);
-  const k = new URL(req.url).searchParams.get("k");
+  const q = new URL(req.url).searchParams, k = q.get("k");
+  if (q.has("schema")) return json({ schema }); // the questions alone, for the private page's sample layout
   try {
     if (!k) {
       const cfg = await getConfig();
