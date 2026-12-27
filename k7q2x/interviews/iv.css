@@ -46,3 +46,6 @@
 .iv-review select { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--axis); border-radius: 10px; padding: 9px 11px; width: 100%; }
 .iv-check { display: flex !important; gap: 8px; align-items: center; font-weight: 600; }
 .iv-check input { width: auto !important; }
+.iv-review .iv-mode { gap: 12px; padding: 12px 14px; }
+.iv-review .iv-mode label { display: grid; gap: 5px; align-items: start; font-weight: 600; }
+.iv-review textarea { min-height: 54px; }
