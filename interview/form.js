@@ -18,17 +18,17 @@
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   };
   var STEPS = [
-    { title: "About you", why: "Who you are and the operation you run.", icon: "person", color: "blue", sections: ["A"], contact: true },
-    { title: "How you decide", why: "What makes a technology worth buying for you.", icon: "target", color: "amber", sections: ["B", "C"] },
-    { title: "Day to day", why: "Exceptions, breakdowns and the hardest jobs on the floor.", icon: "clock", color: "rose", sections: ["D", "E", "F", "G"] },
-    { title: "Your numbers", why: "Rough is fine, and every one is optional. These make your snapshot.", icon: "chart", color: "teal", numbers: true },
-    { title: "Before you buy", why: "What seeing results on your own floor first would be worth to you.", icon: "eye", color: "violet", sections: ["R"], note: true },
+    { short: "About you", title: "About you", why: "Who you are and the operation you run.", icon: "person", color: "blue", sections: ["A"], contact: true },
+    { short: "Deciding", title: "How you decide", why: "What makes a technology worth buying for you.", icon: "target", color: "amber", sections: ["B", "C"] },
+    { short: "Day to day", title: "Day to day", why: "Exceptions, breakdowns and the hardest jobs on the floor.", icon: "clock", color: "rose", sections: ["D", "E", "F", "G"] },
+    { short: "Numbers", title: "Your numbers", why: "Rough is fine, and every one is optional. These make your snapshot.", icon: "chart", color: "teal", numbers: true },
+    { short: "Worth it?", title: "Before you buy", why: "What seeing results on your own floor first would be worth to you.", icon: "eye", color: "violet", sections: ["R"], note: true },
   ];
   var DOTS = ["#2563eb", "#f59e0b", "#22c55e", "#f43f5e", "#14b8a6", "#a855f7"];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function icon(name, color) { var s = el("span", "f-icon ic-" + color); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + "</svg>"; return s; }
-  function notice(text) { var n = $("notice"); n.textContent = text; n.hidden = false; }
+  function notice(text) { $("notice").textContent = text; $("notice-wrap").hidden = false; }
   function status(text, kind) { var s = $("status"); s.textContent = text || ""; s.className = "f-status" + (kind ? " f-" + kind : ""); }
   function when(t) { try { return new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ""; } }
   function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -46,7 +46,7 @@
   function build(d) {
     var inv = d.invite;
     // The open link starts with the short form too; anyone can show the rest.
-    showAll = d.mode === "full";
+    showAll = !d.open && d.mode === "full";
     if (inv) {
       if (inv.first) $("hello").textContent = "Hi " + inv.first + ", how do you decide on warehouse technology?";
       if (inv.company) $("kicker").textContent = "A few questions for " + inv.company;
@@ -58,7 +58,7 @@
     var stepper = $("stepper"), host = $("steps");
     STEPS.forEach(function (st, i) {
       var b = el("button", "f-step"); b.type = "button"; b.setAttribute("data-go", i);
-      b.appendChild(icon(st.icon, st.color)); b.appendChild(el("span", "f-step-label", st.title));
+      b.appendChild(icon(st.icon, st.color)); b.appendChild(el("span", "f-step-label", st.short));
       b.setAttribute("aria-label", "Step " + (i + 1) + ": " + st.title);
       b.addEventListener("click", function () { go(i); });
       stepper.appendChild(b);
