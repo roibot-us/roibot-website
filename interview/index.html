@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Operator questions | ROIBOT.us</title>
+  <title>How do you decide on warehouse technology? | ROIBOT.us</title>
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0a1130">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,70 +22,94 @@
         <span>ROIBOT<em>.us</em></span>
       </a>
       <div class="f-progress" id="progress" hidden>
-        <span id="progress-text">0 answered</span>
+        <span id="progress-text">Step 1 of 5</span>
         <span class="f-bar" aria-hidden="true"><span id="progress-bar"></span></span>
       </div>
     </div>
   </header>
 
-  <main class="f-wrap" id="main">
-    <p class="f-card f-notice" id="notice" role="alert" hidden></p>
+  <main id="main">
+    <div class="f-wrap"><p class="f-card f-notice" id="notice" role="alert" hidden></p></div>
 
-    <form id="form" novalidate hidden>
-      <section class="f-hero">
-        <p class="f-kicker" id="kicker">Warehouse technology questions</p>
+    <!-- Welcome -->
+    <section class="f-hero" id="welcome" hidden>
+      <div class="f-hero-bg" aria-hidden="true"></div>
+      <div class="f-wrap f-hero-in">
+        <p class="f-kicker" id="kicker">For warehouse and 3PL operators</p>
         <h1 id="hello">How do you decide on warehouse technology?</h1>
         <p class="f-intro" id="intro"></p>
-        <ul class="f-facts" id="facts">
-          <li id="fact-time">About 20 minutes</li>
-          <li>Every question is optional</li>
-          <li>Rough numbers are fine</li>
+        <ul class="f-facts">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span id="fact-time">About 10 minutes</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Skip anything</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg>Saved as you go</li>
         </ul>
-      </section>
+        <button type="button" class="f-btn f-btn-hero" id="start">Start</button>
+      </div>
+    </section>
 
-      <section class="f-card" aria-labelledby="you-title">
-        <h2 id="you-title">About you</h2>
-        <div class="f-grid2">
-          <label>Your name<input name="c_name" autocomplete="name" maxlength="80"></label>
-          <label>Company<input name="c_company" autocomplete="organization" maxlength="100"></label>
-          <label>Your role<input name="c_role" autocomplete="organization-title" maxlength="80"></label>
-          <label>Email, if you'd like a summary back<input name="c_email" type="email" autocomplete="email" maxlength="120"></label>
-        </div>
-        <label class="f-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-      </section>
+    <section class="f-wrap f-gets" id="gets" hidden aria-labelledby="gets-title">
+      <h2 id="gets-title">What you get for your time</h2>
+      <div class="f-gets-grid">
+        <article class="f-get ic-blue">
+          <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-5 3 3 5-7"/></svg></span>
+          <h3>Your quick snapshot</h3>
+          <p>The moment you finish, see your peak load, picking labor cost per order and payback window, worked out from your own numbers.</p>
+        </article>
+        <article class="f-get ic-amber">
+          <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span>
+          <h3>What other operators said</h3>
+          <p>If you'd like, we'll email you a short summary of what operators told us, with no names or company numbers in it.</p>
+        </article>
+        <article class="f-get ic-green">
+          <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>
+          <h3>An early look</h3>
+          <p>Be among the first to see what robots would deliver on a floor like yours, before anyone buys them.</p>
+        </article>
+      </div>
+      <p class="f-trust"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Your answers go only to the ROIBOT team. We don't share your company's name or numbers outside ROIBOT.</p>
+    </section>
 
-      <div id="sections"></div>
-
-      <section class="f-card" aria-labelledby="num-title" id="numbers-card">
-        <h2 id="num-title"><span class="f-num">#</span>Your numbers</h2>
-        <p class="f-help">These let us model your own floor. A range like 800-1,000 or "about 30" works. Skip anything you'd rather not share.</p>
-        <div id="numbers"></div>
-      </section>
-
-      <section class="f-card">
-        <h2>Anything else we should know?</h2>
-        <textarea name="note" rows="4" maxlength="3000" aria-label="Anything else we should know?"></textarea>
-      </section>
-
-      <p class="f-more" id="more-wrap" hidden>
-        <button type="button" class="f-btn f-btn-quiet" id="more">Show all the questions</button>
-      </p>
-
-      <section class="f-send">
-        <p class="f-privacy">Your answers go only to the ROIBOT team, for our product research. We keep them for up to 13 months; write to <a href="mailto:contact@roibot.us">contact@roibot.us</a> to have them deleted sooner.</p>
-        <div class="f-actions">
+    <!-- The steps -->
+    <form id="form" class="f-wrap" novalidate hidden>
+      <nav class="f-steps" id="stepper" aria-label="Steps"></nav>
+      <div id="steps"></div>
+      <label class="f-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="f-nav">
+        <button type="button" class="f-btn f-btn-quiet" id="back">Back</button>
+        <span class="f-nav-mid">
+          <button type="button" class="f-btn f-btn-quiet" id="more" hidden>Show more questions</button>
           <button type="button" class="f-btn" id="save" hidden>Save and finish later</button>
-          <button type="submit" class="f-btn f-btn-primary" id="send">Send my answers</button>
-        </div>
-        <p class="f-status" id="status" role="status" aria-live="polite"></p>
-      </section>
+        </span>
+        <button type="button" class="f-btn f-btn-primary" id="next">Next</button>
+      </div>
+      <p class="f-status" id="status" role="status" aria-live="polite"></p>
+      <p class="f-privacy">We keep answers for up to 13 months. Write to <a href="mailto:contact@roibot.us">contact@roibot.us</a> to have yours deleted sooner.</p>
     </form>
 
-    <section class="f-card f-done" id="done" hidden>
-      <h1>Thank you</h1>
-      <p id="done-text">Your answers reached the ROIBOT team.</p>
-      <p class="f-help" id="done-again" hidden>You can come back to this link to change your answers.</p>
-      <button type="button" class="f-btn" id="edit" hidden>Change my answers</button>
+    <!-- Done -->
+    <section class="f-wrap f-done" id="done" hidden>
+      <div class="f-card f-done-head">
+        <span class="f-icon f-icon-lg ic-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>
+        <h1>Thank you<span id="done-name"></span></h1>
+        <p>Your answers reached the ROIBOT team.</p>
+      </div>
+      <div class="f-card" id="snap-card">
+        <h2>Your quick snapshot</h2>
+        <p class="f-help">Rough figures from the numbers you gave us. No modeling yet, just arithmetic.</p>
+        <div class="f-snap" id="snap"></div>
+      </div>
+      <div class="f-card">
+        <h2>What happens next</h2>
+        <ol class="f-next">
+          <li>We read every answer ourselves.</li>
+          <li id="next-summary">Once we've heard from enough operators, we put together a summary of what they said.</li>
+          <li>When ROIBOT can show what robots would deliver on a floor like yours, you'll be among the first we tell.</li>
+        </ol>
+        <div class="f-done-actions">
+          <button type="button" class="f-btn" id="edit" hidden>Change my answers</button>
+          <a class="f-btn f-btn-primary" href="/">See ROIBOT.us</a>
+        </div>
+      </div>
     </section>
   </main>
 

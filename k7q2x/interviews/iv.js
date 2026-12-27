@@ -194,7 +194,7 @@
       var first = (inv.name || "").trim().split(/\s+/)[0];
       $("made-mail").href = "mailto:" + encodeURIComponent(inv.email || "") + "?subject=" + encodeURIComponent("A few questions about your warehouse") +
         "&body=" + encodeURIComponent("Hi" + (first ? " " + first : "") + ",\n\nI'm building ROIBOT and would value your view on how you decide on warehouse technology. " +
-        "These questions take about " + (inv.mode === "short" ? "10" : "25") + " minutes, every one is optional, and you can save and come back:\n\n" + link + "\n\nThank you,\n");
+        "These questions take about " + (inv.mode === "short" ? "10" : "20") + " minutes, every one is optional, and you can save and come back:\n\n" + link + "\n\nThank you,\n");
       show("made", true); resetForm(); load();
     });
   });

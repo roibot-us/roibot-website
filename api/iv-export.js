@@ -29,12 +29,12 @@ const cell = (v) => {
 };
 
 function toCsv(records) {
-  const head = ["id", "source", "form", "name", "company", "role", "email", "invited_as", "started", "submitted", "updated", "country",
+  const head = ["id", "source", "form", "name", "company", "role", "email", "invited_as", "wants_summary", "started", "submitted", "updated", "country",
     ...QUESTIONS.map((q) => q.id), ...NUMBERS.flatMap((f) => (f.type === "num" ? [f.id, f.id + "_value"] : [f.id])), "note"];
   const rows = records.map((r) => {
     const c = r.contact, inv = r.invited;
     return [r.id, r.source, r.form, c.name || (inv && inv.name) || "", c.company || (inv && inv.company) || "", c.role || (inv && inv.role) || "",
-      c.email || (inv && inv.email) || "", inv ? [inv.name, inv.company].filter(Boolean).join(", ") : "", r.started, r.submitted, r.updated, r.country,
+      c.email || (inv && inv.email) || "", inv ? [inv.name, inv.company].filter(Boolean).join(", ") : "", c.summary ? "yes" : "", r.started, r.submitted, r.updated, r.country,
       ...QUESTIONS.map((q) => r.answers[q.id] || ""),
       ...NUMBERS.flatMap((f) => (f.type === "num" ? [r.numbers[f.id] || "", r.pack_inputs[f.id] ?? ""] : [r.numbers[f.id] || ""])), r.note];
   });

@@ -65,7 +65,7 @@ assert.equal(j.invite.first, "Jordan"); assert.equal(j.invite.company, "Acme 3PL
 assert.equal(j.saved, null);
 const pub = JSON.stringify(j);
 assert.ok(!pub.includes("jordan@example.com") && !pub.includes("met at a show") && !pub.includes("H11"));
-assert.equal(j.schema.sections.flatMap((s) => s.questions).length, 24);
+assert.equal(j.schema.sections.flatMap((s) => s.questions).length, 25);
 assert.equal(j.schema.numberGroups.flatMap((g) => g.fields).length, 30);
 
 // unknown and malformed links
@@ -102,7 +102,7 @@ assert.deepEqual(j.schema.tests.R1, ["H11"]);
 r = await exp.GET(new Request(U + "/api/iv-export?format=json", { headers: C }));
 assert.match(r.headers.get("content-disposition"), /attachment; filename="roibot-interviews-\d{4}-\d{2}-\d{2}\.json"/);
 j = await r.json();
-assert.equal(j.responses.length, 2); assert.equal(j.questions.length, 24);
+assert.equal(j.responses.length, 2); assert.equal(j.questions.length, 25);
 const rec = j.responses.find((x) => x.id === inv.token);
 assert.equal(rec.invited.email, "jordan@example.com"); assert.equal(rec.pack_inputs.orders_peak_day, 3000);
 r = await exp.GET(new Request(U + "/api/iv-export?format=csv", { headers: C }));

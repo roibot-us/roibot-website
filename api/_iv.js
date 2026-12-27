@@ -37,6 +37,7 @@ export function cleanContact(c) {
   return {
     name: clip(c.name, 80), company: clip(c.company, 100), role: clip(c.role, 80),
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "",
+    summary: c.summary === true, // asked for the anonymous summary of what operators said
   };
 }
 

@@ -11,23 +11,24 @@ export const SECTIONS = [
   ] },
   { id: "B", title: "How you decide on technology", questions: [
     { id: "B1", q: "Walk us through the last technology you bought, or chose not to buy. What tipped it?" },
-    { id: "B2", q: "What number do you look at first when you judge an investment?" },
-    { id: "B3", q: "What payback do you need, and how long are your typical client contracts?" },
+    { id: "B2", q: "What number do you look at first when you judge an investment?", chips: ["Cost per unit shipped", "Cost per order", "Payback in months", "Labor hours saved", "Throughput"] },
+    { id: "B3", q: "What payback do you need, and how long are your typical client contracts?", chips: ["Under 12 months", "12 to 24 months", "24 to 36 months", "Longer"] },
     { id: "B4", q: "How much of your volume comes from your largest customer? Would you invest for one customer?" },
+    { id: "B5", q: "What are you weighing for the next 12 months, and what is holding it back?" },
   ] },
   { id: "C", title: "Normal weeks, peak and spikes", questions: [
     { id: "C1", q: "How different is a normal week from your peak week?" },
     { id: "C2", q: "Tell us about the last time a customer's volume jumped without warning. What happened?" },
-    { id: "C3", q: "Do you size staff and equipment for a normal week, for peak, or in between?" },
+    { id: "C3", q: "Do you size staff and equipment for a normal week, for peak, or in between?", chips: ["A normal week", "Peak", "In between"] },
   ] },
   { id: "D", title: "Exceptions and data", questions: [
-    { id: "D1", q: "Which exceptions take the most time: short picks, damage, late inbound, or something else?" },
+    { id: "D1", q: "Which exceptions take the most time: short picks, damage, late inbound, or something else?", chips: ["Short picks", "Damage", "Late inbound", "Wrong labels", "Returns"] },
     { id: "D2", q: "Roughly how many hours a week go to fixing exceptions or data outside the WMS?" },
     { id: "D3", q: "Have unit-of-measure or item data mismatches caused chargebacks or rework? How much?" },
     { id: "D4", q: "Before a new system goes in, how do you check that your data can feed it?" },
   ] },
   { id: "E", title: "When the automation stops", questions: [
-    { id: "E1", q: "If your robots or automation stopped for a shift, how much volume could you still move?" },
+    { id: "E1", q: "If your robots or automation stopped for a shift, how much volume could you still move?", chips: ["Almost none", "About a quarter", "About half", "Most of it", "We have no automation"] },
     { id: "E2", q: "How long does recovery take, and how much manual capacity do you keep for it?" },
   ] },
   { id: "F", title: "People and the physical work", questions: [
@@ -36,7 +37,7 @@ export const SECTIONS = [
   ] },
   { id: "G", title: "Process before robots", questions: [
     { id: "G1", q: "Have you fixed a process instead of buying technology? What did it save?" },
-    { id: "G2", q: "How often do you change slotting or the layout, and what drives it?" },
+    { id: "G2", q: "How often do you change slotting or the layout, and what drives it?", chips: ["Weekly", "Monthly", "Each season", "Rarely"] },
   ] },
   { id: "R", title: "Seeing it before you buy", questions: [
     { id: "R1", q: "If you could see cost per unit and payback for your own floor before buying robots, what would that change?" },
@@ -95,16 +96,16 @@ export const NUMBER_GROUPS = [
 export const NUMBERS = NUMBER_GROUPS.flatMap((g) => g.fields);
 export const QUESTIONS = SECTIONS.flatMap((s) => s.questions);
 
-// The short form: the starred questions in the guide and the numbers the scorecard needs first.
+// The short form: the starred questions in the guide (chips are quick answers that fill the text box) and the numbers the scorecard needs first.
 export const SHORT = {
-  questions: ["A1", "A2", "B1", "B2", "B3", "C1", "D1", "E1", "R1", "R3"],
+  questions: ["A1", "A2", "B1", "B2", "B3", "B5", "C1", "D1", "E1", "R1", "R3"],
   numbers: ["orders_normal_day", "orders_peak_day", "lines_per_order", "pick_method", "pickers_per_shift", "loaded_cost_hour",
     "cost_per_unit_now", "contract_months", "payback_months_required", "manual_capacity_pct", "aisles", "wms_and_robots"],
 };
 
 // Which belief in the guide each question tests (H1 to H11). Private: export only.
 export const TESTS = {
-  A1: [], A2: ["H5"], A3: ["H5"], B1: ["H1", "H6"], B2: ["H1"], B3: ["H2"], B4: ["H10"],
+  A1: [], A2: ["H5"], A3: ["H5"], B1: ["H1", "H6"], B2: ["H1"], B3: ["H2"], B4: ["H10"], B5: ["H11"],
   C1: ["H3"], C2: ["H3"], C3: ["H3"], D1: ["H4"], D2: ["H4", "H9"], D3: ["H9"], D4: ["H5"],
   E1: ["H7"], E2: ["H7"], F1: ["H8"], F2: ["H8", "H6"], G1: ["H6"], G2: ["H6"],
   R1: ["H11"], R2: ["H11"], R3: ["H11"], R4: ["H11"],
