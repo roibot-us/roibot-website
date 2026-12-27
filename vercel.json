@@ -51,5 +51,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/iv-botid.js": {
+      "includeFiles": "node_modules/botid/dist/client/core/index.mjs"
+    }
+  }
 }
