@@ -32,3 +32,9 @@
 .iv-body .m-table td { white-space: normal; }
 @media (max-width: 900px) { .iv-grid { grid-template-columns: 1fr 1fr; } .m-kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .iv-grid { grid-template-columns: 1fr; } }
+.iv-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); margin-bottom: 12px; flex-wrap: wrap; }
+.iv-pill.warn { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+.iv-pill.off { background: #e5e7eb; color: #374151; border-color: #d1d5db; }
+@media (prefers-color-scheme: dark) { .iv-pill.warn { background: #7c2d12; color: #fed7aa; border-color: #9a3412; } .iv-pill.off { background: #1f2937; color: #d1d5db; border-color: #374151; } }
+.iv-flags { margin: 0; padding: 10px 14px 10px 30px; border-radius: 10px; background: #fff7ed; color: #9a3412; display: grid; gap: 2px; font-size: 14px; }
+@media (prefers-color-scheme: dark) { .iv-flags { background: #431407; color: #fed7aa; } }

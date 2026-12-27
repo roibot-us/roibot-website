@@ -16,7 +16,7 @@ function toRecords(invites, responses) {
       id: r.id, source: r.source, form: r.mode, schema: r.schema,
       invited: inv ? { name: inv.name, company: inv.company, role: inv.role, email: inv.email, intro: inv.intro, notes: inv.notes, created: iso(inv.created) } : null,
       contact: r.contact || {}, started: iso(r.created), submitted: iso(r.submitted), updated: iso(r.updated), saves: r.saves || 1,
-      country: r.country || "", language: r.lang || "",
+      country: r.country || "", language: r.lang || "", seconds_to_send: r.seconds ?? null, bot_check: r.botCheck || "", flags: r.flags || [],
       answers: r.answers || {}, numbers: r.numbers || {}, pack_inputs: r.parsed || {}, note: r.note || "",
     };
   });
@@ -29,12 +29,12 @@ const cell = (v) => {
 };
 
 function toCsv(records) {
-  const head = ["id", "source", "form", "name", "company", "role", "email", "invited_as", "wants_summary", "started", "submitted", "updated", "country",
+  const head = ["id", "source", "form", "name", "company", "role", "email", "invited_as", "wants_summary", "started", "submitted", "updated", "country", "flags", "seconds_to_send", "bot_check",
     ...QUESTIONS.map((q) => q.id), ...NUMBERS.flatMap((f) => (f.type === "num" ? [f.id, f.id + "_value"] : [f.id])), "note"];
   const rows = records.map((r) => {
     const c = r.contact, inv = r.invited;
     return [r.id, r.source, r.form, c.name || (inv && inv.name) || "", c.company || (inv && inv.company) || "", c.role || (inv && inv.role) || "",
-      c.email || (inv && inv.email) || "", inv ? [inv.name, inv.company].filter(Boolean).join(", ") : "", c.summary ? "yes" : "", r.started, r.submitted, r.updated, r.country,
+      c.email || (inv && inv.email) || "", inv ? [inv.name, inv.company].filter(Boolean).join(", ") : "", c.summary ? "yes" : "", r.started, r.submitted, r.updated, r.country, r.flags.join("; "), r.seconds_to_send ?? "", r.bot_check,
       ...QUESTIONS.map((q) => r.answers[q.id] || ""),
       ...NUMBERS.flatMap((f) => (f.type === "num" ? [r.numbers[f.id] || "", r.pack_inputs[f.id] ?? ""] : [r.numbers[f.id] || ""])), r.note];
   });

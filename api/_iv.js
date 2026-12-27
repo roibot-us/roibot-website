@@ -5,7 +5,7 @@
 //   <P>iv:r:<id>      one set of answers as JSON (id = the invite token, or "o..." for the open link)
 //   <P>iv:resps       sorted set of answer ids by last update
 // Every record expires KEEP_DAYS after it was last written.
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import { P, counted, clip } from "./_lib.js";
 import { QUESTION_IDS, NUMBERS, parseNumber } from "./_iv-schema.js";
 
@@ -17,7 +17,70 @@ export const K = {
   resp: (id) => P + "iv:r:" + id,
   resps: P + "iv:resps",
   rate: (h) => P + "iv:rl:" + h,
+  openRate: (h) => P + "iv:ro:" + h,
+  config: P + "iv:config",
 };
+
+// ---------- settings ----------
+// The open link (/interview/ with no code) is off unless the owner turns it on on the private page.
+export async function getConfig() {
+  const { results } = await counted([["GET", K.config]]);
+  const c = parse(results[0]) || {};
+  return { openLink: c.openLink === true };
+}
+
+// ---------- form token ----------
+// The form gets a signed time stamp when it loads. Saving needs it, so a script that posts without
+// loading the page is refused, and a send that comes too soon after the page loaded is refused too.
+export const MIN_SECONDS = 20;
+const TOKEN_DAYS = 30;
+function tokenKey() {
+  const secret = process.env.METRICS_PASSWORD || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  return createHmac("sha256", "roibot-iv-form").update(secret).digest();
+}
+export function formToken(k, now = Date.now()) {
+  const t = String(now);
+  return t + "." + createHmac("sha256", tokenKey()).update(t + "|" + (k || "open")).digest("base64url");
+}
+// Returns seconds since the form loaded, or null if the token is missing, forged or too old.
+export function tokenAge(token, k, now = Date.now()) {
+  if (typeof token !== "string") return null;
+  const [t, sig] = token.split(".");
+  if (!/^\d{12,14}$/.test(t || "") || !sig) return null;
+  const want = createHmac("sha256", tokenKey()).update(t + "|" + (k || "open")).digest("base64url");
+  const a = Buffer.from(sig), b = Buffer.from(want);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const age = (now - Number(t)) / 1000;
+  return age >= -60 && age <= TOKEN_DAYS * 86400 ? Math.max(0, age) : null;
+}
+
+// ---------- checks on the answers ----------
+// Plain checks that flag answers to look at before using them. They never block the person.
+const PCT = ["heavy_share", "largest_customer_share", "short_pick_rate", "manual_capacity_pct"];
+export function flagsFor(r) {
+  const n = numbersParsed(r.numbers || {}), f = [];
+  const has = (id) => typeof n[id] === "number";
+  if (has("orders_normal_day") && has("orders_peak_day") && n.orders_peak_day < n.orders_normal_day) f.push("Peak day is below a normal day");
+  if (has("pickers_per_shift") && has("orders_normal_day") && n.pickers_per_shift > n.orders_normal_day) f.push("More pickers than orders a day");
+  PCT.forEach((id) => { if (has(id) && n[id] > 100) f.push(id.replace(/_/g, " ") + " is over 100%"); });
+  if (has("hours_per_shift") && n.hours_per_shift > 24) f.push("Shift longer than 24 hours");
+  if (has("shifts_per_day") && n.shifts_per_day > 4) f.push("More than 4 shifts a day");
+  if (has("shifts_per_day") && has("hours_per_shift") && n.shifts_per_day * n.hours_per_shift > 24.5) f.push("Shifts add up to more than 24 hours a day");
+  if (has("loaded_cost_hour") && (n.loaded_cost_hour < 7 || n.loaded_cost_hour > 250)) f.push("Labor cost per hour looks off");
+  if (has("pick_area_sqft") && has("site_sqft") && n.pick_area_sqft > n.site_sqft) f.push("Picking area bigger than the building");
+  if (has("spike_multiple") && n.spike_multiple < 1) f.push("Spike smaller than a normal day");
+  if (has("lines_per_order") && n.lines_per_order > 1000) f.push("Over 1,000 lines per order");
+  if (has("payback_months_required") && n.payback_months_required > 120) f.push("Payback over 10 years");
+  if (has("contract_months") && n.contract_months > 240) f.push("Contract over 20 years");
+  if (has("cost_per_unit_now") && n.cost_per_unit_now > 500) f.push("Cost per unit over $500");
+  const texts = Object.values(r.answers || {}).concat(r.note ? [r.note] : []);
+  if (texts.some((t) => /https?:\/\/|www\.|<a\s/i.test(t))) f.push("Answers contain links");
+  if (texts.length >= 4 && new Set(texts.map((t) => t.toLowerCase())).size === 1) f.push("Same text in every answer");
+  if (texts.length >= 4 && texts.every((t) => t.replace(/\W/g, "").length <= 2)) f.push("Answers are one or two letters");
+  if (r.submitted && typeof r.seconds === "number" && r.seconds < 90 && texts.length >= 5) f.push("Sent within 90 seconds of opening");
+  if (r.botCheck === "bot") f.push("Vercel's bot check said bot");
+  return f;
+}
 
 export const newToken = () => randomBytes(12).toString("base64url"); // 16 characters, 96 random bits
 export const validToken = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{16}$/.test(t);
@@ -94,6 +157,6 @@ export async function loadAll() {
   if (goneI.length) tidy.push(["ZREM", K.invites, ...goneI]);
   if (goneR.length) tidy.push(["ZREM", K.resps, ...goneR]);
   if (tidy.length) await counted(tidy);
-  const responses = resps.filter(Boolean).map((r) => ({ ...r, parsed: numbersParsed(r.numbers || {}) }));
+  const responses = resps.filter(Boolean).map((r) => ({ ...r, parsed: numbersParsed(r.numbers || {}), flags: flagsFor(r) }));
   return { invites: invites.filter(Boolean), responses };
 }

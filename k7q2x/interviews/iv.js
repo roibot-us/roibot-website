@@ -24,19 +24,20 @@
     api("/api/iv-form").then(function (pub) {
       var now = Date.now(), H = 3600000;
       var schema = Object.assign({}, pub.schema, { tests: { B2: ["H1"], B3: ["H2"], E1: ["H7"], R3: ["H11"] } });
-      data = { sample: true, keepDays: 400, schema: schema,
+      data = { sample: true, keepDays: 400, schema: schema, config: { openLink: false },
         invites: [
           { token: "SAMPLEaaaaaaaaaa", name: "Jordan Lee", company: "Example Fulfillment", role: "VP of operations", mode: "short", created: now - 50 * H, opened: now - 30 * H, submitted: now - 28 * H, notes: "Made-up person for this preview." },
           { token: "SAMPLEbbbbbbbbbb", name: "Sam Ortiz", company: "Sample 3PL", mode: "full", created: now - 20 * H, opened: now - 3 * H },
-          { token: "SAMPLEcccccccccc", name: "Alex Kim", company: "Demo Logistics", mode: "short", created: now - 2 * H } ],
+          { token: "SAMPLEcccccccccc", name: "Alex Kim", company: "Demo Logistics", mode: "short", created: now - 2 * H, disabled: true } ],
         responses: [
           { id: "SAMPLEaaaaaaaaaa", invite: "SAMPLEaaaaaaaaaa", source: "invite", mode: "short", submitted: now - 28 * H, updated: now - 28 * H,
             contact: { name: "Jordan Lee", company: "Example Fulfillment", role: "VP of operations" },
             answers: { B2: "Cost per order, fully loaded.", B3: "Under 18 months; most contracts are 3 years.", E1: "Maybe 40% by hand.", R3: "A few thousand dollars a site." },
             numbers: { orders_normal_day: "1,200", orders_peak_day: "3k", pick_method: "Batch", loaded_cost_hour: "$24.50" },
-            parsed: { orders_normal_day: 1200, orders_peak_day: 3000, loaded_cost_hour: 24.5 }, note: "" },
+            parsed: { orders_normal_day: 1200, orders_peak_day: 3000, loaded_cost_hour: 24.5 }, note: "", flags: [], seconds: 640, botCheck: "human" },
           { id: "oSAMPLEdddddddddd", source: "open-link", mode: "full", submitted: now - 5 * H, updated: now - 5 * H,
-            contact: { company: "Anonymous warehouse" }, answers: { R3: "Per site per year, like our WMS." }, numbers: {}, parsed: {} } ] };
+            contact: { company: "Anonymous warehouse" }, answers: { R3: "Per site per year, like our WMS." }, numbers: { orders_normal_day: "900", orders_peak_day: "400" }, parsed: { orders_normal_day: 900, orders_peak_day: 400 },
+            flags: ["Peak day is below a normal day", "Sent within 90 seconds of opening"], seconds: 41, botCheck: "human" } ] };
       show("controls", true); render(data); show("dash", true);
     });
     return;
@@ -73,6 +74,8 @@
   }
 
   function statusOf(inv, resp) {
+    if (inv.disabled) return ["Switched off", "off"];
+    if (resp && resp.submitted && inv.allowEdit) return ["Reopened", "mid"];
     if (resp && resp.submitted) return ["Answered", "ok"];
     if (resp) return ["In progress", "mid"];
     if (inv.opened) return ["Opened", "seen"];
@@ -85,11 +88,15 @@
     var open = answered.filter(function (r) { return r.source === "open-link"; }).length;
     var kp = $("kpis"); kp.textContent = "";
     [["Invites", d.invites.length], ["Opened", d.invites.filter(function (i) { return i.opened; }).length],
-     ["Answered", answered.length - open], ["From the open link", open]].forEach(function (k) {
+     ["Answered", answered.length - open], ["To look at", d.responses.filter(function (r) { return (r.flags || []).length; }).length]].forEach(function (k) {
       var c = el("div", "m-kpi"); c.appendChild(el("div", "m-kpi-label", k[0])); c.appendChild(el("div", "m-kpi-value", String(k[1]))); kp.appendChild(c);
     });
 
-    $("open-note").textContent = "Open link for anyone: " + location.origin + "/interview/";
+    var on = d.config && d.config.openLink;
+    $("open-state").textContent = on ? "On" : "Off"; $("open-state").className = "iv-pill " + (on ? "ok" : "off");
+    $("open-note").textContent = on ? "On: anyone with " + location.origin + "/interview/ can answer, with at most 3 sends a day from one network. Their answers are marked Open link." :
+      "Off: only people with a personal link can answer." + (open ? " " + open + " earlier open-link answers are kept below." : "");
+    $("open-toggle").textContent = on ? "Turn off" : "Turn on";
     $("keep-note").textContent = "Answers are kept for about " + Math.round(d.keepDays / 30) + " months after their last change. The JSON download keeps each answer with the belief it tests and the numbers as parsed values, ready to load into a Pack.";
 
     // invites
@@ -107,8 +114,11 @@
         var sc = el("td"); sc.appendChild(el("span", "iv-pill " + st[1], st[0])); tr.appendChild(sc);
         tr.appendChild(el("td", null, when(inv.created))); tr.appendChild(el("td", null, r ? when(r.updated) : ""));
         var act = el("td");
-        [["Copy link", function () { copy(linkFor(inv.token)); }], ["Edit", function () { edit(inv); }], ["Delete", function () { del("invite", inv.token, inv.name || inv.company); }]]
-          .forEach(function (a) { var b = el("button", "m-link", a[0]); b.type = "button"; b.addEventListener("click", a[1]); act.appendChild(b); });
+        var acts = [["Copy link", function () { copy(linkFor(inv.token)); }], ["Edit", function () { edit(inv); }],
+          [inv.disabled ? "Switch on" : "Switch off", function () { act({ action: "switch", token: inv.token, on: Boolean(inv.disabled) }); }]];
+        if (r && r.submitted && !inv.allowEdit && !inv.disabled) acts.push(["Let them change answers", function () { act({ action: "reopen", token: inv.token }); }]);
+        acts.push(["Delete", function () { del("invite", inv.token, inv.name || inv.company); }]);
+        acts.forEach(function (a) { var b = el("button", "m-link", a[0]); b.type = "button"; b.addEventListener("click", a[1]); act.appendChild(b); });
         tr.appendChild(act); tb.appendChild(tr);
       });
       t.appendChild(tb); w.appendChild(t);
@@ -126,13 +136,20 @@
     var det = el("details", "iv-resp"), sum = el("summary");
     sum.appendChild(el("span", null, [c.name || (inv && inv.name), c.company || (inv && inv.company)].filter(Boolean).join(", ") || "No name given"));
     sum.appendChild(el("span", "iv-pill " + (r.submitted ? "ok" : "mid"), r.submitted ? "Sent" : "Saved, not sent"));
-    sum.appendChild(el("span", "iv-pill", r.source === "open-link" ? "Open link" : (r.mode === "short" ? "Short form" : "Full form")));
+    sum.appendChild(el("span", "iv-pill " + (r.source === "open-link" ? "off" : "seen"), r.source === "open-link" ? "Open link, not invited" : "Invited, " + (r.mode === "short" ? "short form" : "full form")));
+    var fl = r.flags || [];
+    if (fl.length) sum.appendChild(el("span", "iv-pill warn", fl.length === 1 ? "1 thing to check" : fl.length + " things to check"));
     var n = Object.keys(r.answers || {}).length, m = Object.keys(r.numbers || {}).length;
     sum.appendChild(el("span", "m-muted m-small", n + (n === 1 ? " answer, " : " answers, ") + m + (m === 1 ? " number, " : " numbers, ") + when(r.updated)));
     det.appendChild(sum);
     var body = el("div", "iv-body");
     var who = [c.role, c.email].filter(Boolean).join(" · ");
     if (who) body.appendChild(el("p", "m-small", who));
+    if (fl.length) { var ul = el("ul", "iv-flags"); fl.forEach(function (x) { ul.appendChild(el("li", null, x)); }); body.appendChild(ul); }
+    var meta = [];
+    if (typeof r.seconds === "number") meta.push("Sent " + (r.seconds < 120 ? r.seconds + " seconds" : Math.round(r.seconds / 60) + " minutes") + " after opening the page");
+    if (r.botCheck && r.botCheck !== "skipped") meta.push("Vercel bot check: " + ({ human: "looks human", bot: "said bot", bypassed: "bypassed", unchecked: "couldn't run" }[r.botCheck] || r.botCheck));
+    if (meta.length) body.appendChild(el("p", "m-muted m-small", meta.join(" · ")));
     schema.sections.forEach(function (s) {
       var qs = s.questions.filter(function (q) { return r.answers && r.answers[q.id]; });
       if (!qs.length) return;
@@ -199,6 +216,16 @@
     });
   });
   $("made-copy").addEventListener("click", function () { copy($("made-link").value); });
+
+  function act(body) {
+    if (data && data.sample) { tip("Sample page: nothing is saved"); return; }
+    api("/api/iv-admin", { method: "POST", body: JSON.stringify(body) }).then(function (r) { if (r.ok) load(); else tip("That didn't save. Try again."); });
+  }
+  $("open-toggle").addEventListener("click", function () {
+    var on = data && data.config && data.config.openLink;
+    if (!on && !window.confirm("Turn on the open link? Anyone who finds " + location.origin + "/interview/ can then answer. Their answers are marked Open link.")) return;
+    act({ action: "config", openLink: !on });
+  });
 
   function del(kind, id, label) {
     var msg = kind === "invite" ? "Delete the invite for " + (label || "this person") + " and any answers they gave? Their link stops working. This can't be undone." :

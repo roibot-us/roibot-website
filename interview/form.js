@@ -6,7 +6,13 @@
   var form = $("form");
   var k = new URLSearchParams(location.search).get("k") || "";
   var store = "roibot-iv-" + (k || "open");
-  var data = null, showAll = false, dirty = false, timer = null, cur = 0;
+  var data = null, showAll = false, dirty = false, timer = null, cur = 0, ft = null;
+
+  // Vercel's free bot check (BotID): its script adds a proof to the form's saves. If it can't load, saving still works.
+  try {
+    window.process = window.process || { env: { NODE_ENV: "production" } };
+    import("/api/iv-botid").then(function (m) { m.initBotId({ protect: [{ path: "/api/iv-form", method: "POST" }] }); }).catch(function () {});
+  } catch (e) {}
   var DEFAULT_INTRO = "We're building ROIBOT, a tool that shows a warehouse what robots would actually deliver on its own floor, before anyone buys them. " +
     "Tell us how you decide on warehouse technology, and we'll build the right thing.";
 
@@ -37,8 +43,12 @@
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); })
     .then(function (d) {
       if (d._s === 404) return notice("This link isn't active anymore. Write to contact@roibot.us and we'll send a new one.");
+      if (d._s === 410) return notice("This link has been switched off. Write to contact@roibot.us if you'd still like to take part.");
+      if (d._s === 403) return notice("These questions go to operators we've invited. If you'd like to take part, write to contact@roibot.us and we'll send you a link.");
       if (d._s !== 200 || !d.schema) return notice("The questions can't load right now. Please try again in a few minutes.");
-      data = d; build(d);
+      data = d; ft = d.ft || null;
+      if (d.sent) return alreadySent(d);
+      build(d);
     })
     .catch(function () { notice("The questions can't load right now. Check your connection and reload."); });
 
@@ -103,7 +113,6 @@
     $("more").addEventListener("click", function () { showAll = true; applyMode(); go(cur); });
     $("save").addEventListener("click", function () { send(false); });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
-    $("edit").addEventListener("click", function () { $("done").hidden = true; form.hidden = false; $("progress").hidden = false; status(""); go(0); });
     window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   }
 
@@ -251,7 +260,7 @@
 
   // ---------- sending ----------
   function send(final) {
-    var body = collect(); body.final = final;
+    var body = collect(); body.final = final; body.ft = ft;
     if (final && !Object.keys(body.answers).length && !Object.keys(body.numbers).length && !body.note) {
       return status("Answer at least one question before sending.", "err");
     }
@@ -263,7 +272,13 @@
       .then(function (r) {
         btns.forEach(function (b) { b.disabled = false; });
         if (!r.ok) {
-          return status(r._s === 429 ? "Too many saves in a short time. Wait a while and try again." :
+          if (r.error === "already-sent") { dirty = false; return alreadySent(data); }
+          return status(r.error === "too-fast" ? "Take a moment to look over your answers, then send again." :
+            r.error === "reload" ? "This page has been open a long time. Reload it (your answers are kept on this device) and send again." :
+            r.error === "switched-off" ? "This link has been switched off." :
+            r.error === "invite-only" ? "These questions now go only to operators we've invited." :
+            r.error === "bot" ? "We couldn't send this. Write to contact@roibot.us and we'll sort it out." :
+            r._s === 429 ? "Too many saves in a short time. Wait a while and try again." :
             r._s === 404 ? "This link isn't active anymore." : "That didn't save. Please try again.", "err");
         }
         dirty = false;
@@ -288,8 +303,19 @@
     $("next-summary").textContent = body.contact.summary && body.contact.email ?
       "Once we've heard from enough operators, we'll email you a summary of what they said." :
       "Once we've heard from enough operators, we put together a summary of what they said. Leave your email on the first step if you'd like a copy.";
-    $("edit").hidden = !k;
     $("done").hidden = false; window.scrollTo(0, 0);
+  }
+
+  // A personal link takes one set of answers. Coming back after sending shows the thank-you page and the snapshot.
+  function alreadySent(d) {
+    $("welcome").hidden = true; $("gets").hidden = true; form.hidden = true; $("progress").hidden = true;
+    var s = d.saved || {};
+    $("done-name").textContent = d.invite && d.invite.first ? ", " + d.invite.first : "";
+    document.querySelector(".f-done-head p").textContent = "Your answers reached the ROIBOT team" + (s.updated ? " on " + when(s.updated) : "") + ". If you need to change something, write to contact@roibot.us.";
+    var tiles = snapshot(s.numbers || {}), snap = $("snap"); snap.textContent = "";
+    tiles.forEach(function (t, i) { var x = el("div", "f-tile"); x.style.setProperty("--dot", DOTS[i % DOTS.length]); x.appendChild(el("b", null, t[0])); x.appendChild(el("span", null, t[1])); snap.appendChild(x); });
+    $("snap-card").hidden = !tiles.length;
+    $("done").hidden = false;
   }
 
   // ---------- the quick snapshot: plain arithmetic on their own numbers ----------

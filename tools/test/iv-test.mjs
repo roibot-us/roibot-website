@@ -39,6 +39,8 @@ const form = await import("../../api/iv-form.js");
 const admin = await import("../../api/iv-admin.js");
 const exp = await import("../../api/iv-export.js");
 const login = await import("../../api/session.js");
+const { formToken } = await import("../../api/_iv.js");
+const aged = (k, secs = 60) => formToken(k, Date.now() - secs * 1000); // a form opened a minute ago
 const U = "https://www.roibot.us";
 const post = (fn, path, body, headers = {}) => fn(new Request(U + path, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.7", ...headers }, body: JSON.stringify(body) }));
 
@@ -72,46 +74,94 @@ assert.equal(j.schema.numberGroups.flatMap((g) => g.fields).length, 30);
 assert.equal((await form.GET(new Request(U + "/api/iv-form?k=AAAAAAAAAAAAAAAA"))).status, 404);
 assert.equal((await form.GET(new Request(U + "/api/iv-form?k=../../etc"))).status, 404);
 
+// the form token: none, forged, or a send too soon after loading is refused; saving a draft early is fine
+const tok = j.ft; assert.ok(tok, "invite page hands out a form token");
+assert.equal((await post(form.POST, "/api/iv-form", { k: inv.token, answers: { A1: "x" } })).status, 400);
+assert.equal((await post(form.POST, "/api/iv-form", { k: inv.token, ft: "1798000000000.forged", answers: { A1: "x" } })).status, 400);
+assert.equal((await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(null), answers: { A1: "x" } })).status, 400, "token is tied to its link");
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: tok, answers: { A1: "x" } });
+assert.equal(r.status, 429); assert.equal((await r.json()).error, "too-fast");
+
 // save and finish later, then send; unknown fields and bad choices are dropped
-r = await post(form.POST, "/api/iv-form", { k: inv.token, final: false, contact: { name: "Jordan Lee" }, answers: { A1: "Two sites", ZZ: "nope" }, numbers: { orders_normal_day: "1,200", pick_method: "Teleport" } });
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: tok, final: false, contact: { name: "Jordan Lee" }, answers: { A1: "Two sites", ZZ: "nope" }, numbers: { orders_normal_day: "1,200", pick_method: "Teleport" } });
 assert.equal(r.status, 200); j = await r.json(); assert.equal(j.final, false);
 r = await form.GET(new Request(U + "/api/iv-form?k=" + inv.token)); j = await r.json();
-assert.deepEqual(j.saved.answers, { A1: "Two sites" }); assert.deepEqual(j.saved.numbers, { orders_normal_day: "1,200" }); assert.equal(j.saved.final, false);
-r = await post(form.POST, "/api/iv-form", { k: inv.token, contact: { name: "Jordan Lee", company: "Acme 3PL", email: "not-an-email" },
-  answers: { A1: "Two sites\nmostly apparel", B2: "=cost per unit" }, numbers: { orders_normal_day: "1,200", orders_peak_day: "3k", aisles: "40-50", pick_method: "Batch" }, note: "Call me" });
+assert.deepEqual(j.saved.answers, { A1: "Two sites" }); assert.deepEqual(j.saved.numbers, { orders_normal_day: "1,200" }); assert.equal(j.saved.final, false); assert.equal(j.sent, false);
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(inv.token), contact: { name: "Jordan Lee", company: "Acme 3PL", email: "not-an-email" },
+  answers: { A1: "Two sites\nmostly apparel", B2: "=cost per unit" }, numbers: { orders_normal_day: "1,200", orders_peak_day: "3k", aisles: "40-50", pick_method: "Batch", pickers_per_shift: "5000" }, note: "Call me" });
 j = await r.json(); assert.equal(j.final, true);
 
-// the open link: one send, no drafts, honeypot quietly ignored, empty refused
-assert.equal((await post(form.POST, "/api/iv-form", { final: false, answers: { A1: "x" } })).status, 400);
-assert.equal((await post(form.POST, "/api/iv-form", { answers: {} })).status, 400);
-r = await post(form.POST, "/api/iv-form", { website: "spam", answers: { A1: "buy pills" } }); assert.equal(r.status, 200);
-r = await post(form.POST, "/api/iv-form", { contact: { company: "Open Co" }, answers: { R3: "$5k a site" }, numbers: { loaded_cost_hour: "$24.50" } });
+// one set of answers per personal link: no more saves after sending, until the owner reopens it
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(inv.token), answers: { A1: "changed" } });
+assert.equal(r.status, 409); assert.equal((await r.json()).error, "already-sent");
+r = await form.GET(new Request(U + "/api/iv-form?k=" + inv.token)); j = await r.json();
+assert.equal(j.sent, true); assert.equal(j.ft, null);
+r = await post(admin.POST, "/api/iv-admin", { action: "reopen", token: inv.token }, C); assert.ok((await r.json()).invite.allowEdit);
+r = await form.GET(new Request(U + "/api/iv-form?k=" + inv.token)); j = await r.json(); assert.equal(j.sent, false);
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(inv.token), contact: { name: "Jordan Lee", company: "Acme 3PL" },
+  answers: { A1: "Two sites\nmostly apparel", B2: "=cost per unit" }, numbers: { orders_normal_day: "1,200", orders_peak_day: "3k", aisles: "40-50", pick_method: "Batch", pickers_per_shift: "5000" }, note: "Call me" });
 assert.equal(r.status, 200);
+assert.equal((await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(inv.token), answers: { A1: "again" } })).status, 409, "reopen allows one more send");
 
-// private page: both sets of answers, invite marked opened and answered, numbers parsed
+// switching a link off and on
+await post(admin.POST, "/api/iv-admin", { action: "switch", token: inv.token, on: false }, C);
+assert.equal((await form.GET(new Request(U + "/api/iv-form?k=" + inv.token))).status, 410);
+await post(admin.POST, "/api/iv-admin", { action: "switch", token: inv.token, on: true }, C);
+assert.equal((await form.GET(new Request(U + "/api/iv-form?k=" + inv.token))).status, 200);
+
+// the open link is off until the owner turns it on
+assert.equal((await form.GET(new Request(U + "/api/iv-form"))).status, 403);
+assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), answers: { A1: "x" } })).status, 403);
+r = await post(admin.POST, "/api/iv-admin", { action: "config", openLink: true }, C); assert.equal((await r.json()).config.openLink, true);
+r = await form.GET(new Request(U + "/api/iv-form")); j = await r.json(); assert.equal(r.status, 200); assert.equal(j.mode, "short"); assert.ok(j.ft);
+// one send, no drafts, honeypot quietly ignored, empty refused, links in answers flagged
+assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), final: false, answers: { A1: "x" } })).status, 400);
+assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), answers: {} })).status, 400);
+r = await post(form.POST, "/api/iv-form", { website: "spam", answers: { A1: "buy pills" } }); assert.equal(r.status, 200);
+r = await post(form.POST, "/api/iv-form", { ft: aged(null, 30), contact: { company: "Open Co" }, answers: { R3: "$5k a site", A1: "see https://spam.example", A2: "x", B1: "y", B2: "z" }, numbers: { loaded_cost_hour: "$24.50" } });
+assert.equal(r.status, 200);
+// at most 3 open-link sends a day from one network
+const NET = { "x-forwarded-for": "203.0.113.50" };
+for (let i = 0; i < 3; i++) assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), answers: { A1: "open " + i } }, NET)).status, 200);
+assert.equal((await post(form.POST, "/api/iv-form", { ft: aged(null), answers: { A1: "open 4" } }, NET)).status, 429);
+
+// private page: invite marked opened and answered, open answers marked apart, numbers parsed, checks flagged
 r = await admin.GET(new Request(U + "/api/iv-admin", { headers: C })); j = await r.json();
+assert.equal(j.config.openLink, true);
 assert.equal(j.invites.length, 1); assert.ok(j.invites[0].opened && j.invites[0].submitted);
-assert.equal(j.responses.length, 2);
+assert.equal(j.responses.length, 5);
 const mine = j.responses.find((x) => x.id === inv.token);
-assert.equal(mine.contact.email, ""); assert.equal(mine.saves, 2);
-assert.deepEqual(mine.parsed, { orders_normal_day: 1200, orders_peak_day: 3000, aisles: 45 });
-assert.equal(j.responses.find((x) => x.source === "open-link").parsed.loaded_cost_hour, 24.5);
+assert.equal(mine.source, "invite"); assert.equal(mine.saves, 3);
+assert.deepEqual(mine.parsed, { orders_normal_day: 1200, orders_peak_day: 3000, aisles: 45, pickers_per_shift: 5000 });
+assert.deepEqual(mine.flags, ["More pickers than orders a day"]);
+assert.equal(mine.botCheck, "skipped"); assert.ok(mine.seconds >= 59);
+const spam = j.responses.find((x) => x.contact.company === "Open Co");
+assert.equal(spam.source, "open-link"); assert.equal(spam.parsed.loaded_cost_hour, 24.5);
+assert.ok(spam.flags.includes("Answers contain links") && spam.flags.includes("Sent within 90 seconds of opening"));
 assert.deepEqual(j.schema.tests.R1, ["H11"]);
 
-// exports
+// exports carry the source, the checks, the time taken and the bot check
 r = await exp.GET(new Request(U + "/api/iv-export?format=json", { headers: C }));
 assert.match(r.headers.get("content-disposition"), /attachment; filename="roibot-interviews-\d{4}-\d{2}-\d{2}\.json"/);
 j = await r.json();
-assert.equal(j.responses.length, 2); assert.equal(j.questions.length, 25);
+assert.equal(j.responses.length, 5); assert.equal(j.questions.length, 25);
 const rec = j.responses.find((x) => x.id === inv.token);
 assert.equal(rec.invited.email, "jordan@example.com"); assert.equal(rec.pack_inputs.orders_peak_day, 3000);
+assert.deepEqual(rec.flags, ["More pickers than orders a day"]); assert.equal(rec.bot_check, "skipped");
 r = await exp.GET(new Request(U + "/api/iv-export?format=csv", { headers: C }));
 const csv = await r.text();
 assert.match(r.headers.get("content-type"), /text\/csv/);
 const lines = csv.trim().split("\r\n");
-assert.ok(lines[0].includes('"A1"') && lines[0].includes('"orders_normal_day_value"'));
+assert.ok(lines[0].includes('"A1"') && lines[0].includes('"orders_normal_day_value"') && lines[0].includes('"flags"') && lines[0].includes('"source"'));
 assert.ok(csv.includes('"\'=cost per unit"'), "formula-like cells are defused");
 assert.ok(csv.includes('"Two sites\nmostly apparel"'));
+assert.ok(csv.includes('"open-link"') && csv.includes('"invite"'));
+
+// checks on their own
+const { flagsFor } = await import("../../api/_iv.js");
+assert.deepEqual(flagsFor({ numbers: { orders_normal_day: "100", orders_peak_day: "300", shifts_per_day: "2", hours_per_shift: "8" } }), []);
+assert.ok(flagsFor({ numbers: { manual_capacity_pct: "150", shifts_per_day: "3", hours_per_shift: "10" } }).length === 2);
+assert.ok(flagsFor({ answers: { A1: "a", A2: "a", A3: "a", B1: "a" } }).includes("Same text in every answer"));
 
 // edit, then delete the invite and its answers
 r = await post(admin.POST, "/api/iv-admin", { token: inv.token, name: "Jordan Lee", company: "Acme 3PL", mode: "full" }, C);
@@ -120,11 +170,13 @@ r = await admin.DELETE(new Request(U + "/api/iv-admin?invite=" + inv.token, { me
 assert.equal(r.status, 200);
 assert.equal((await form.GET(new Request(U + "/api/iv-form?k=" + inv.token))).status, 404);
 j = await (await admin.GET(new Request(U + "/api/iv-admin", { headers: C }))).json();
-assert.equal(j.invites.length, 0); assert.equal(j.responses.length, 1);
+assert.equal(j.invites.length, 0); assert.equal(j.responses.length, 4);
 
 // rate limit: at most 40 saves an hour from one network
-for (let i = 0; i < 40; i++) await post(form.POST, "/api/iv-form", { answers: { A1: "x" + i } }, { "x-forwarded-for": "203.0.113.9" });
-assert.equal((await post(form.POST, "/api/iv-form", { answers: { A1: "again" } }, { "x-forwarded-for": "203.0.113.9" })).status, 429);
+const NET2 = { "x-forwarded-for": "203.0.113.9" };
+r = await post(admin.POST, "/api/iv-admin", { name: "Rate Test" }, C); const inv2 = (await r.json()).invite;
+for (let i = 0; i < 40; i++) await post(form.POST, "/api/iv-form", { k: inv2.token, ft: aged(inv2.token), final: false, answers: { A1: "x" + i } }, NET2);
+assert.equal((await post(form.POST, "/api/iv-form", { k: inv2.token, ft: aged(inv2.token), final: false, answers: { A1: "again" } }, NET2)).status, 429);
 
 srv.close();
 console.log("interview tests passed");

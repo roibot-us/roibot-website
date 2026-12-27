@@ -72,11 +72,20 @@ api/_iv.js                      store keys and shared helpers
 api/iv-form.js                  the public form's questions, and saving answers (at most 40 saves an hour from one network)
 api/iv-admin.js                 invites and answers, only when signed in
 api/iv-export.js                every set of answers as CSV or JSON, only when signed in
+api/iv-botid.js                 serves the browser half of Vercel BotID from the botid package
 tools/test/iv-test.mjs          local test with a stand-in store: node tools/test/iv-test.mjs
 ```
+
+Spam and fake data:
+
+- The open link is off unless turned on from the private page; then its answers are marked "open-link" apart from invited ones, it takes one send at a time, and at most 3 sends a day from one network.
+- A personal link takes one set of answers: saving and coming back works until they send, then the link shows a thank-you page. The private page can switch a link off, or let one person change their answers once more.
+- The form gets a signed time stamp when it loads; saving needs it, and a send within 20 seconds of loading is refused. A hidden field catches simple bots, and saves are limited to 40 an hour from one network.
+- Vercel BotID (Basic, free on every plan) checks each save. Its browser script comes from the `botid` package through api/iv-botid.js. On the open link a bot verdict stops the send; on a personal link it is only flagged, so an invited person is never lost to a wrong verdict.
+- Checks on the answers flag what to look at (peak below normal, more pickers than orders, percentages over 100, links in answers, sent within 90 seconds, and more, in api/_iv.js). Flags show on the private page and in both downloads and never block anyone.
 
 It uses the same Redis store and `METRICS_PASSWORD` as the visitor metrics; nothing new to set up. A link code is
 16 random characters; whoever holds the link can see and change that person's answers, so send each link only to its
 person. Invites and answers are kept about 13 months after their last change. Preview builds write to test keys,
 so answers given on a preview never mix with the real ones. The interview pages are not indexed by search engines and
-are not linked from the home page.
+are not linked from the home page. Run `npm install` once before the local tests.
