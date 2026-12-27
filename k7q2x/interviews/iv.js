@@ -95,7 +95,7 @@
     var on = d.config && d.config.openLink;
     $("open-state").textContent = on ? "On" : "Off"; $("open-state").className = "iv-pill " + (on ? "ok" : "off");
     $("open-note").textContent = on ? "On: anyone with " + location.origin + "/interview/ can answer, with at most 3 sends a day from one network. Their answers are marked Open link." :
-      "Off: only people with a personal link can answer." + (open ? " " + open + " earlier open-link answers are kept below." : "");
+      "Off: only people with a personal link can answer." + (open ? " " + (open === 1 ? "1 earlier open-link answer is" : open + " earlier open-link answers are") + " kept below." : "");
     $("open-toggle").textContent = on ? "Turn off" : "Turn on";
     $("keep-note").textContent = "Answers are kept for about " + Math.round(d.keepDays / 30) + " months after their last change. The JSON download keeps each answer with the belief it tests and the numbers as parsed values, ready to load into a Pack.";
 
