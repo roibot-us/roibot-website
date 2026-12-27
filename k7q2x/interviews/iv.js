@@ -159,7 +159,7 @@
     var fl = r.flags || [];
     if (fl.length) sum.appendChild(el("span", "iv-pill warn", fl.length === 1 ? "1 thing to check" : fl.length + " things to check"));
     var n = Object.keys(r.answers || {}).length, m = Object.keys(r.numbers || {}).length;
-    sum.appendChild(el("span", "m-muted m-small", n + (n === 1 ? " answer, " : " answers, ") + m + (m === 1 ? " number, " : " numbers, ") + when(r.updated)));
+    sum.appendChild(el("span", "m-muted m-small", [n + (n === 1 ? " answer" : " answers"), m + (m === 1 ? " number" : " numbers"), when(r.updated)].filter(Boolean).join(", ")));
     det.appendChild(sum);
     var body = el("div", "iv-body");
     var who = [c.role, c.email].filter(Boolean).join(" · ");
@@ -223,7 +223,8 @@
   // stay as they sent them in the store and the "as sent" download; the form never shows them your changes.
   function reviewForm(r, schema, done) {
     var fm = el("form", "iv-form iv-review");
-    fm.appendChild(el("p", "m-small m-muted", "Change what you heard on the call. Their answers as they sent them are kept apart, and they never see your changes."));
+    fm.appendChild(el("p", "m-small m-muted", r.source === "call" ? "Write down what they told you on the call. If they fill in the form later, their answers become the main ones and yours are kept in the JSON download." :
+      "Change what you heard on the call. Their answers as they sent them are kept apart, and they never see your changes."));
     var short = r.mode === "short" && schema.short ? schema.short : null;
     schema.sections.forEach(function (s) {
       var fs = el("fieldset", "iv-mode"); fs.appendChild(el("legend", null, s.title));
