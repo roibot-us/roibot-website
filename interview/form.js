@@ -123,11 +123,12 @@
   }
 
   function question(q) {
-    var lab = el("label", "f-q"); lab.setAttribute("data-q", q.id);
-    lab.appendChild(el("span", null, q.q));
-    var ta = el("textarea"); ta.name = "q_" + q.id; ta.rows = 3; ta.maxLength = 3000;
+    // A div, not a label, so the quick-answer buttons keep their own names for screen readers.
+    var lab = el("div", "f-q"); lab.setAttribute("data-q", q.id);
+    var ta = el("textarea"); ta.name = "q_" + q.id; ta.id = "q-" + q.id; ta.rows = 3; ta.maxLength = 3000;
+    var l = el("label", null, q.q); l.htmlFor = ta.id; lab.appendChild(l);
     if (q.chips && q.chips.length) {
-      var chips = el("div", "f-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Quick answers");
+      var chips = el("div", "f-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Quick answers to: " + q.q);
       q.chips.forEach(function (c) {
         var b = el("button", "f-chip", c); b.type = "button"; b.setAttribute("aria-pressed", "false");
         b.addEventListener("click", function () { toggleChip(ta, c); });
@@ -168,7 +169,7 @@
           f.options.forEach(function (o) { input.appendChild(new Option(o, o)); });
         } else {
           input = el("input"); input.maxLength = f.type === "text" ? 300 : 60;
-          if (f.type === "num") { input.setAttribute("inputmode", "decimal"); input.placeholder = "e.g. 800-1,000"; }
+          if (f.type === "num") { input.setAttribute("inputmode", "decimal"); input.placeholder = "Your best guess"; }
         }
         input.name = "n_" + f.id; lab.appendChild(input); fields.appendChild(lab);
       });

@@ -99,7 +99,7 @@ export const QUESTIONS = SECTIONS.flatMap((s) => s.questions);
 // The short form: the starred questions in the guide (chips are quick answers that fill the text box) and the numbers the scorecard needs first.
 export const SHORT = {
   questions: ["A1", "A2", "B1", "B2", "B3", "B5", "C1", "D1", "E1", "R1", "R3"],
-  numbers: ["orders_normal_day", "orders_peak_day", "lines_per_order", "pick_method", "pickers_per_shift", "loaded_cost_hour",
+  numbers: ["orders_normal_day", "orders_peak_day", "lines_per_order", "pick_method", "pickers_per_shift", "shifts_per_day", "hours_per_shift", "loaded_cost_hour",
     "cost_per_unit_now", "contract_months", "payback_months_required", "manual_capacity_pct", "aisles", "wms_and_robots"],
 };
 
