@@ -164,6 +164,59 @@ assert.deepEqual(flagsFor({ numbers: { orders_normal_day: "100", orders_peak_day
 assert.ok(flagsFor({ numbers: { manual_capacity_pct: "150", shifts_per_day: "3", hours_per_shift: "10" } }).length === 2);
 assert.ok(flagsFor({ answers: { A1: "a", A2: "a", A3: "a", B1: "a" } }).includes("Same text in every answer"));
 
+// after the call: correct answers, keep theirs apart, mark reviewed
+const theirPeak = mine.numbers.orders_peak_day;
+r = await post(admin.POST, "/api/iv-admin", { action: "review", id: inv.token, answers: { ...mine.answers, C1: "Peak is about 3x since the new client." },
+  numbers: { ...mine.numbers, orders_peak_day: "3,500" }, note: mine.note, callNotes: "Call on Jan 5: wants batch vs zone.", reviewed: true }, C);
+j = await r.json(); assert.ok(j.ok && j.changed && j.reviewed);
+j = await (await admin.GET(new Request(U + "/api/iv-admin", { headers: C }))).json();
+let rv = j.responses.find((x) => x.id === inv.token);
+assert.equal(rv.parsed.orders_peak_day, 3500); assert.equal(rv.original.numbers.orders_peak_day, theirPeak);
+assert.equal(rv.callNotes, "Call on Jan 5: wants batch vs zone."); assert.ok(rv.reviewed && rv.editedByYou);
+// the person's own page still shows what they sent
+r = await form.GET(new Request(U + "/api/iv-form?k=" + inv.token)); let pj = await r.json();
+assert.equal(pj.saved.numbers.orders_peak_day, theirPeak); assert.ok(!pj.saved.answers.C1 || pj.saved.answers.C1 === mine.answers.C1);
+assert.ok(!JSON.stringify(pj).includes("batch vs zone"));
+// a second save keeps their original, and the downloads show both versions
+await post(admin.POST, "/api/iv-admin", { action: "review", id: inv.token, answers: rv.answers, numbers: { ...rv.numbers, aisles: "50" }, note: rv.note, callNotes: rv.callNotes, reviewed: true }, C);
+j = await (await exp.GET(new Request(U + "/api/iv-export?format=json", { headers: C }))).json();
+let er = j.responses.find((x) => x.id === inv.token);
+assert.equal(er.numbers.orders_peak_day, "3,500"); assert.equal(er.as_sent.numbers.orders_peak_day, theirPeak); assert.equal(er.as_sent.numbers.aisles, mine.numbers.aisles);
+assert.ok(er.reviewed && er.changed_by_you); assert.equal(er.call_notes, "Call on Jan 5: wants batch vs zone.");
+let ec = await (await exp.GET(new Request(U + "/api/iv-export?format=csv", { headers: C }))).text();
+assert.ok(ec.split("\r\n")[0].includes('"reviewed"') && ec.includes('"3,500"') && ec.includes("batch vs zone"));
+r = await exp.GET(new Request(U + "/api/iv-export?format=csv&as=sent", { headers: C }));
+assert.match(r.headers.get("content-disposition"), /-as-sent\.csv"/);
+ec = await r.text(); assert.ok(!ec.includes('"3,500"') && ec.includes(JSON.stringify(String(theirPeak))));
+// unmark, and a review of something that doesn't exist
+await post(admin.POST, "/api/iv-admin", { action: "review", id: inv.token, answers: rv.answers, numbers: { ...rv.numbers, aisles: "50" }, note: rv.note, callNotes: rv.callNotes, reviewed: false }, C);
+j = await (await admin.GET(new Request(U + "/api/iv-admin", { headers: C }))).json();
+assert.equal(j.responses.find((x) => x.id === inv.token).reviewed, null);
+assert.equal((await post(admin.POST, "/api/iv-admin", { action: "review", id: "AAAAAAAAAAAAAAAA", answers: {} }, C)).status, 404);
+assert.equal((await post(admin.POST, "/api/iv-admin", { action: "review", id: inv.token, answers: {} })).status, 401);
+// reviewed, then they change their answers: the review is cleared and your version is kept
+await post(admin.POST, "/api/iv-admin", { action: "review", id: inv.token, answers: rv.answers, numbers: rv.numbers, note: rv.note, callNotes: rv.callNotes, reviewed: true }, C);
+await post(admin.POST, "/api/iv-admin", { action: "reopen", token: inv.token }, C);
+r = await post(form.POST, "/api/iv-form", { k: inv.token, ft: aged(inv.token, 200), final: true, answers: { A1: "Changed my mind on peak." }, numbers: { orders_peak_day: "2,800" } });
+assert.equal(r.status, 200);
+j = await (await admin.GET(new Request(U + "/api/iv-admin", { headers: C }))).json();
+rv = j.responses.find((x) => x.id === inv.token);
+assert.equal(rv.reviewed, undefined); assert.ok(rv.reviewedBefore); assert.equal(rv.numbers.orders_peak_day, "2,800");
+assert.equal(rv.yourEarlier.numbers.orders_peak_day, "3,500"); assert.equal(rv.callNotes, "Call on Jan 5: wants batch vs zone.");
+
+// answers taken on a call for someone who never filled in the form
+r = await post(admin.POST, "/api/iv-admin", { name: "Call Only", company: "Phone 3PL", mode: "short" }, C); const inv3 = (await r.json()).invite;
+r = await post(admin.POST, "/api/iv-admin", { action: "review", id: inv3.token, answers: { A1: "Two sites, food and beverage." }, numbers: { orders_normal_day: "600", bogus: "1" }, callNotes: "Phone call.", reviewed: true }, C);
+assert.equal(r.status, 200);
+j = await (await admin.GET(new Request(U + "/api/iv-admin", { headers: C }))).json();
+const call = j.responses.find((x) => x.id === inv3.token);
+assert.equal(call.source, "call"); assert.equal(call.parsed.orders_normal_day, 600); assert.equal(call.original, undefined); assert.equal(call.numbers.bogus, undefined);
+pj = await (await form.GET(new Request(U + "/api/iv-form?k=" + inv3.token))).json();
+assert.equal(pj.saved, null); assert.equal(pj.sent, false);
+j = await (await exp.GET(new Request(U + "/api/iv-export?format=json", { headers: C }))).json();
+assert.equal(j.responses.find((x) => x.id === inv3.token).as_sent, null);
+await admin.DELETE(new Request(U + "/api/iv-admin?invite=" + inv3.token, { method: "DELETE", headers: C }));
+
 // edit, then delete the invite and its answers
 r = await post(admin.POST, "/api/iv-admin", { token: inv.token, name: "Jordan Lee", company: "Acme 3PL", mode: "full" }, C);
 assert.equal((await r.json()).invite.mode, "full");

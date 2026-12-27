@@ -28,6 +28,8 @@ async function botCheck(req) {
   }
 }
 
+const theirs = (r) => { const o = r.original || r; return { answers: o.answers || {}, numbers: o.numbers || {}, note: o.note || "" }; };
+
 export async function GET(req) {
   if (!storeConfig()) return json({ error: "no-store" }, 503);
   const q = new URL(req.url).searchParams, k = q.get("k");
@@ -52,7 +54,8 @@ export async function GET(req) {
     return json({
       open: false, mode: inv.mode === "short" ? "short" : "full", schema, sent, ft: sent ? null : formToken(k),
       invite: { first: firstName(inv.name), name: inv.name || "", company: inv.company || "", role: inv.role || "", intro: inv.intro || "" },
-      saved: r ? { contact: r.contact, answers: r.answers, numbers: r.numbers, note: r.note, final: Boolean(r.submitted), updated: r.updated } : null,
+      // The person sees their own answers as they sent them, never your corrections from a call.
+      saved: r && r.source !== "call" ? { contact: r.contact, ...theirs(r), final: Boolean(r.submitted), updated: r.updated } : null,
     });
   } catch {
     return json({ error: "store-error" }, 502);
@@ -123,6 +126,13 @@ export async function POST(req) {
       seconds: Math.round(seconds), botCheck: bot,
       lang: clip(req.headers.get("accept-language") || "", 40).split(",")[0],
       country: clip(req.headers.get("x-vercel-ip-country") || "", 3),
+      // Your notes from a call stay. If they send again after you reviewed, the review is cleared
+      // and the private page says they changed their answers after it.
+      callNotes: (prev && prev.callNotes) || "",
+      reviewedBefore: (prev && (prev.reviewed || prev.reviewedBefore)) || null,
+      // Answers you entered or corrected after a call are kept, not overwritten, when they send again.
+      yourEarlier: prev && (prev.editedByYou || prev.source === "call") ? { answers: prev.answers || {}, numbers: prev.numbers || {}, note: prev.note || "", at: prev.editedByYou || prev.updated }
+        : (prev && prev.yourEarlier) || null,
     };
     const cmds = [["SET", K.resp(id), JSON.stringify(rec), "EX", String(KEEP)], ["ZADD", K.resps, String(now), id]];
     if (inv) {
