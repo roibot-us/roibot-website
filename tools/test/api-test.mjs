@@ -66,7 +66,7 @@ const send = (body, ua = UA_MAC, ip = "203.0.113.5", extra = {}) => collect(new 
 }));
 
 // visit 1: Mac, from LinkedIn with UTM, engaged 45 s, scrolled to 75%, clicked Book a demo twice
-let r = await send({ t: "pv", v: "visitAAAA1", p: "/", r: "www.linkedin.com", u: { s: "linkedin", m: "social", c: "launch" }, w: 1440, l: "en-US", ld: 1200 });
+let r = await send({ t: "pv", v: "visitAAAA1", p: "/", r: "www.linkedin.com", u: { s: "linkedin", m: "social", c: "launch" }, w: 1440, l: "en-US", ld: 1200 }, UA_MAC, "203.0.113.5", { "x-vercel-ip-latitude": "37.3394", "x-vercel-ip-longitude": "-121.895" });
 assert.equal(r.status, 204);
 await send({ t: "pv", v: "visitAAAA1", p: "/privacy/", r: "", w: 1440, l: "en-US" }); // second page, same visit
 await send({ t: "eng", v: "visitAAAA1", ms: 8000, sc: [25, 50], sec: ["hero", "problem"] });
@@ -130,6 +130,11 @@ const v1 = vis.find((v) => v.demo);
 assert.equal(v1.demo, "Book a demo (hero)"); assert.equal(v1.pages, 2); assert.equal(v1.eng, 45000);
 assert.equal(v1.sections, 0b111); assert.equal(v1.clicks, 2); assert.equal(v1.utm, "linkedin / social / launch"); assert.equal(v1.scroll, 75);
 assert.equal(v1.place, "San Jose, US"); assert.equal(v1.dev, "Desktop · Safari · macOS");
+// map position rounded to about 10 km, a daily visitor code, load time and the names of what was clicked
+assert.equal(v1.geo, "37.3,-121.9"); assert.match(v1.who, /^[0-9a-f]{10}$/); assert.equal(v1.ld, 1200);
+assert.deepEqual(v1.cl.split("\u001f"), ["demo: Book a demo (header)", "demo: Book a demo (hero)"]);
+const v2 = vis.find((v) => !v.demo);
+assert.equal(v2.geo, ""); assert.notEqual(v2.who, v1.who); assert.equal(v2.cl, "");
 r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7"));
 assert.equal(r.status, 401);
 // many visits all come back
