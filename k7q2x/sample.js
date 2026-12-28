@@ -34,20 +34,31 @@ window.ROIBOT_SAMPLE = (function () {
     sampleVisits: (function () {
       var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
       var pick = function (arr) { var tot = arr.reduce(function (a, x) { return a + x[1]; }, 0), r = rnd() * tot; for (var i = 0; i < arr.length; i++) { r -= arr[i][1]; if (r <= 0) return arr[i][0]; } return arr[0][0]; };
-      var places = [["San Jose, US", 9], ["Atlanta, US", 7], ["Chicago, US", 6], ["Reno, US", 4], ["Dallas, US", 4], ["Bengaluru, IN", 6], ["Pune, IN", 3], ["Munich, DE", 3], ["London, GB", 3], ["Toronto, CA", 3], ["Amsterdam, NL", 2], ["Tokyo, JP", 1]];
+      var places = [["San Jose, US", 9], ["Atlanta, US", 7], ["Chicago, US", 6], ["Reno, US", 4], ["Dallas, US", 4], ["Bengaluru, IN", 6], ["Pune, IN", 3], ["Munich, DE", 3], ["London, GB", 3], ["Toronto, CA", 3], ["Amsterdam, NL", 2], ["Tokyo, JP", 1], ["Sao Paulo, BR", 1], ["Sydney, AU", 1]];
+      var geo = { "San Jose, US": "37.3,-121.9", "Atlanta, US": "33.7,-84.4", "Chicago, US": "41.9,-87.6", "Reno, US": "39.5,-119.8", "Dallas, US": "32.8,-96.8", "Bengaluru, IN": "13,77.6", "Pune, IN": "18.5,73.9", "Munich, DE": "48.1,11.6", "London, GB": "51.5,-0.1", "Toronto, CA": "43.7,-79.4", "Amsterdam, NL": "52.4,4.9", "Tokyo, JP": "35.7,139.7", "Sao Paulo, BR": "-23.6,-46.6", "Sydney, AU": "-33.9,151.2" };
+      var kinds = ["tab: Metrics", "nav: Product (header)", "ui: Floor pause/play", "nav: Results (header)", "mail: Email link (footer)"];
       var srcs = [["Direct", 10], ["linkedin.com", 8], ["google.com", 5], ["bing.com", 1], ["github.com", 1]];
       var devs = [["Desktop · Chrome · Windows", 9], ["Desktop · Safari · macOS", 5], ["Desktop · Edge · Windows", 3], ["Phone · Safari · iOS", 5], ["Phone · Chrome · Android", 3], ["Tablet · Safari · iOS", 1]];
       var out = [], now = Date.now();
+      var people = [];
       for (var i = 0; i < 420; i++) {
-        var src = pick(srcs), dev = pick(devs), phone = dev.indexOf("Phone") === 0;
+        var again = people.length && rnd() < 0.2 ? people[Math.floor(rnd() * people.length)] : null;
+        var src = again ? again.src : pick(srcs), dev = again ? again.dev : pick(devs), phone = dev.indexOf("Phone") === 0;
+        var place = again ? again.place : pick(places), t = again ? again.t + Math.floor(rnd() * 5 * 3600000) : now - Math.floor(rnd() * 30 * 86400000);
+        var who = again ? again.who : (Math.floor(rnd() * 0xffffffff).toString(16) + "00000000").slice(0, 8) + "ab";
         var eng = Math.round(Math.pow(rnd(), 2.2) * 400000), secN = Math.min(9, 1 + Math.floor(eng / 25000)), mask = 0;
         for (var j = 0; j < secN; j++) mask |= 1 << j;
         var demo = eng > 90000 && rnd() < 0.18 ? pick([["Book a demo (hero)", 3], ["Book a demo (header)", 2], ["Book a demo (contact section)", 2]]) : "";
-        out.push({ t: now - Math.floor(rnd() * 30 * 86400000), place: pick(places), src: src,
+        var cl = []; for (var c = 0; c < Math.floor(eng / 70000) && c < kinds.length; c++) cl.push(kinds[(c + i) % kinds.length]);
+        if (demo) cl.push("demo: " + demo);
+        if (t > now) t = now - 60000;
+        var row = { t: t, last: t + eng + 20000, place: place, geo: geo[place], who: who, cl: cl.sort().join("\u001f"), ld: 800 + Math.round(rnd() * 1400), src: src,
           utm: src === "linkedin.com" && rnd() < 0.45 ? "linkedin / social / launch-post" : "", dev: dev,
           screen: phone ? "Under 480 px" : pick([["1280 to 1919 px", 5], ["1920 px and up", 2], ["820 to 1279 px", 1]]),
           lang: pick([["en", 20], ["de", 1], ["ja", 0.4]]), page: "/", pages: 1, eng: eng,
-          scroll: [0, 25, 50, 75, 100][Math.min(4, Math.floor(eng / 40000))], sections: mask, clicks: Math.floor(eng / 70000) + (demo ? 1 : 0), demo: demo });
+          scroll: [0, 25, 50, 75, 100][Math.min(4, Math.floor(eng / 40000))], sections: mask, clicks: cl.length, demo: demo };
+        out.push(row);
+        if (!again) people.push(row);
       }
       return out.sort(function (a, b) { return b.t - a.t; });
     })()

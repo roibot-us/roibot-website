@@ -60,6 +60,10 @@ export async function POST(req) {
       const screen = w ? (w < 480 ? "Under 480 px" : w < 820 ? "480 to 819 px" : w < 1280 ? "820 to 1279 px" : w < 1920 ? "1280 to 1919 px" : "1920 px and up") : "Unknown";
       const lang = clip(e.l, 12).split("-")[0].toLowerCase() || "unknown";
       const place = city ? city + ", " + country : country;
+      // Map position of the city the IP lookup gave (Vercel's own header), rounded to about 10 km. Not the IP.
+      const lat = Number(req.headers.get("x-vercel-ip-latitude")), lon = Number(req.headers.get("x-vercel-ip-longitude"));
+      const geo = Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+        ? (Math.round(lat * 10) / 10) + "," + (Math.round(lon * 10) / 10) : "";
       const source = ref || (src ? src : "Direct");
 
       const first = await counted([
@@ -81,16 +85,18 @@ export async function POST(req) {
       const visitor = sha(salt + "|" + clientIp(req) + "|" + ua).slice(0, 20);
       const cmds = [
         ["HINCRBY", n, "pv", 1],
+        ["HSETNX", VD, f("who"), visitor.slice(0, 10)],
         ["HINCRBY", dim("page"), path, 1],
         ["PFADD", dim("uv"), visitor],
         ["ZADD", P + "live", now, vid],
       ];
       const ld = Number(e.ld);
-      if (ld > 0 && ld < 60000) cmds.push(["HINCRBY", n, "ld_sum", Math.round(ld)], ["HINCRBY", n, "ld_n", 1]);
+      if (ld > 0 && ld < 60000) cmds.push(["HINCRBY", n, "ld_sum", Math.round(ld)], ["HINCRBY", n, "ld_n", 1], ["HSETNX", VD, f("ld"), String(Math.round(ld))]);
       if (isNew) {
         cmds.push(
           ["HSET", VD, f("screen"), screen],
           ["HSET", VD, f("lang"), lang],
+          ...(geo ? [["HSET", VD, f("geo"), geo]] : []),
           ["EXPIRE", VD, DAY_TTL],
           ["HINCRBY", P + "vcount", vday.slice(0, 7), 1],
           ["ZREMRANGEBYSCORE", P + "live", "-inf", now - 15 * 60 * 1000],
@@ -150,7 +156,7 @@ export async function POST(req) {
       const { used, results: r } = await counted(check);
       if (r[0] !== 1) { if (kind === "demo") await redis([["HDEL", VD, f("demo")]]); return ok(); }
       if (used > LIMIT) return ok();
-      const cmds = [["HINCRBY", dim("click"), kind + ": " + name, 1], ["EXPIRE", dim("click"), DAY_TTL], ["HINCRBY", VD, f("clicks"), 1]];
+      const cmds = [["HINCRBY", dim("click"), kind + ": " + name, 1], ["EXPIRE", dim("click"), DAY_TTL], ["HINCRBY", VD, f("clicks"), 1], ["HSETNX", VD, f("c:" + kind + ": " + name), "1"]];
       if (kind === "demo") {
         cmds.push(["HINCRBY", n, "demo", 1]);
         if (r[1] === 1) cmds.push(["HINCRBY", n, "demo_visits", 1]);

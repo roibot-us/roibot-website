@@ -5,8 +5,9 @@
 import { P, json, counted, storeConfig, hasSession, lastDays } from "./_lib.js";
 
 export const SECTIONS = ["hero", "problem", "platform", "product", "results", "solutions", "trust", "company", "contact"];
-export const COLUMNS = ["t", "last", "page", "src", "utm", "place", "dev", "screen", "lang", "pages", "eng", "scroll", "sections", "clicks", "demo"];
-const TEXT = new Set(["page", "src", "utm", "place", "dev", "screen", "lang", "demo"]);
+export const COLUMNS = ["t", "last", "page", "src", "utm", "place", "dev", "screen", "lang", "pages", "eng", "scroll", "sections", "clicks", "demo", "who", "geo", "ld", "cl"];
+const TEXT = new Set(["page", "src", "utm", "place", "dev", "screen", "lang", "demo", "who", "geo", "cl"]);
+export const CLICK_SEP = "\u001f"; // between click names in "cl"
 
 export function parseDay(arr) {
   const byVisit = new Map();
@@ -22,11 +23,13 @@ export function parseDay(arr) {
     if (!o.t) continue;
     let mask = 0;
     SECTIONS.forEach((sec, j) => { if (o["s:" + sec]) mask |= 1 << j; });
+    const cl = Object.keys(o).filter((k) => k.startsWith("c:")).map((k) => k.slice(2)).sort().join(CLICK_SEP);
     out.push({
       id, t: Number(o.t), last: Number(o.last) || Number(o.t), page: o.page || "/", src: o.src || "Direct", utm: o.utm || "",
       place: o.place || "", dev: o.dev || "", screen: o.screen || "", lang: o.lang || "",
       pages: Number(o.pages) || 1, eng: Number(o.eng) || 0, scroll: Number(o.scroll) || 0, sections: mask,
       clicks: Number(o.clicks) || 0, demo: o.demo || "",
+      who: o.who || "", geo: o.geo || "", ld: Number(o.ld) || 0, cl,
     });
   }
   return out;
