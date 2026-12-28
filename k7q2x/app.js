@@ -28,6 +28,7 @@
     var m = Math.floor(s / 60); s = s % 60;
     return m < 60 ? m + " min" + (s ? " " + s + " s" : "") : Math.floor(m / 60) + " h " + (m % 60) + " min";
   }
+  function many(n, word) { return nf.format(n) + " " + word + (n === 1 ? "" : "s"); }
   function pct(a, b) { return b ? Math.round((a / b) * 100) + "%" : "–"; }
   function hourLabel(h) { return (h % 12 || 12) + (h < 12 ? " am" : " pm"); }
   function fmtDay(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
@@ -329,7 +330,7 @@
       var val = el("span", "m-row-val", share ? pct(x.value, base) : nf.format(x.value));
       val.appendChild(el("small", null, " " + (share ? nf.format(x.value) : pct(x.value, base))));
       r.appendChild(val);
-      r.title = x.name + ": " + nf.format(x.value) + " visits (" + pct(x.value, base) + "). " + (on ? "Click to remove this filter." : "Click to show only these visits.");
+      r.title = x.name + ": " + many(x.value, "visit") + " (" + pct(x.value, base) + "). " + (on ? "Click to remove this filter." : "Click to show only these visits.");
       r.addEventListener("click", function () { setFilter(key, x.key); });
       container.appendChild(r);
     });
@@ -341,7 +342,7 @@
     var dayList = (data && data.daily ? data.daily.map(function (x) { return x.day; }) : Object.keys(by).sort());
     var items = dayList.map(function (day) {
       var b = by[day] || { keys: {}, visits: 0, pv: 0, demo: 0 }, uv = Object.keys(b.keys).length;
-      return { key: day, label: fmtDay(day), value: uv, tip: fmtDay(day) + "\n" + nf.format(uv) + " visitors · " + nf.format(b.visits) + " visits\n" + nf.format(b.pv) + " page views · " + nf.format(b.demo) + " Book a demo", row: [day, uv, b.visits, b.pv, b.demo] };
+      return { key: day, label: fmtDay(day), value: uv, tip: fmtDay(day) + "\n" + many(uv, "visitor") + " · " + many(b.visits, "visit") + "\n" + many(b.pv, "page view") + " · " + nf.format(b.demo) + " Book a demo", row: [day, uv, b.visits, b.pv, b.demo] };
     });
     barChart($("chart-daily"), items, "visitors", "day");
     var w = $("table-daily"); w.textContent = "";
@@ -350,7 +351,7 @@
   function hourChart() {
     var rows = rowsExcept("hour"), m = []; for (var h = 0; h < 24; h++) m.push(0);
     rows.forEach(function (v) { m[v.hour]++; });
-    barChart($("chart-hour"), m.map(function (n, h) { return { key: h, label: hourLabel(h), value: n, tip: hourLabel(h) + " to " + hourLabel((h + 1) % 24) + "\n" + nf.format(n) + " visits" }; }), "visits", "hour");
+    barChart($("chart-hour"), m.map(function (n, h) { return { key: h, label: hourLabel(h), value: n, tip: hourLabel(h) + " to " + hourLabel((h + 1) % 24) + "\n" + many(n, "visit") }; }), "visits", "hour");
   }
 
   // One-series bar chart in SVG. Hover or focus shows the numbers; click or Enter filters to that bar.
@@ -469,9 +470,13 @@
       var n = byCc[cc] || 0, on = hasCc && F.cc === cc;
       MAP.countries[cc].forEach(function (pth) {
         pth.setAttribute("class", "m-land " + cls(bin(n)) + (on ? " is-on" : "") + (n ? " has" : ""));
-        pth.setAttribute("tabindex", n ? "0" : "-1");
         pth._n = n;
-        pth.setAttribute("aria-label", countryName(cc) + ", " + (n ? nf.format(n) + " visits" : "no visits") + (n ? (on ? ". Selected, press to remove." : ". Press to filter.") : ""));
+        if (n) {
+          pth.setAttribute("tabindex", "0"); pth.setAttribute("role", "button"); pth.removeAttribute("aria-hidden");
+          pth.setAttribute("aria-label", countryName(cc) + ", " + many(n, "visit") + (on ? ". Selected, press to remove." : ". Press to filter."));
+        } else {
+          pth.removeAttribute("tabindex"); pth.removeAttribute("role"); pth.removeAttribute("aria-label"); pth.setAttribute("aria-hidden", "true");
+        }
       });
     });
     // City dots, biggest first so small ones sit on top.
@@ -486,7 +491,7 @@
       c.setAttribute("class", "m-dot" + (on ? " is-on" : hasPlace ? " is-dim" : ""));
       c.setAttribute("tabindex", "0"); c.setAttribute("role", "button");
       var visitors = Object.keys(p.keys).length;
-      var label = placeName(p.place) + "\n" + nf.format(p.n) + " visits · " + nf.format(visitors) + " visitors";
+      var label = placeName(p.place) + "\n" + many(p.n, "visit") + " · " + many(visitors, "visitor");
       c.setAttribute("aria-label", label.replace("\n", ", ") + (on ? ". Selected, press to remove." : ". Press to filter."));
       c._tip = label + "\n" + (on ? "Click to remove this filter" : "Click to show only this city");
       c._act = function () { setFilter("place", p.place); };
@@ -595,7 +600,7 @@
   function hoverTip(t, e) {
     if (t._tip) return tip(t._tip, e);
     var n = t._n || 0;
-    tip(countryName(t._cc) + "\n" + (n ? nf.format(n) + " visits\n" + (F.cc === t._cc ? "Click to remove this filter" : "Click to show only this country") : "No visits"), e);
+    tip(countryName(t._cc) + "\n" + (n ? many(n, "visit") + "\n" + (F.cc === t._cc ? "Click to remove this filter" : "Click to show only this country") : "No visits"), e);
   }
   function setView(x, y, k) {
     var w = MAP.world, vw = w.w / k, vh = w.h / k;
