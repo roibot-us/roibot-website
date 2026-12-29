@@ -223,3 +223,60 @@
     });
   }
 })();
+
+/* Phone menu: open and close the section list from the menu button. */
+(function () {
+  "use strict";
+  var header = document.querySelector(".site-header");
+  var btn = header && header.querySelector(".menu-btn");
+  if (!btn) return;
+  function setOpen(open) {
+    header.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  btn.addEventListener("click", function () { setOpen(!header.classList.contains("menu-open")); });
+  header.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", function () { setOpen(false); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && header.classList.contains("menu-open")) { setOpen(false); btn.focus(); } });
+  document.addEventListener("click", function (e) { if (header.classList.contains("menu-open") && !header.contains(e.target)) setOpen(false); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 820) setOpen(false); });
+})();
+
+/* Phones: when a swipe stops near the start of a section, settle that section
+   right under the menu bar. Long sections still scroll freely in the middle. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia("(max-width: 820px)");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var header = document.querySelector(".site-header");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main > section, .site-footer"));
+  if (!sections.length) return;
+  var touching = false, busyUntil = 0, timer = null;
+
+  function settle() {
+    if (!mq.matches || calm.matches || touching || Date.now() < busyUntil) return;
+    var top = header ? header.offsetHeight : 0;
+    var room = window.innerHeight - top;
+    var best = null, bestGap = room * 0.3;
+    sections.forEach(function (s) {
+      var gap = s.getBoundingClientRect().top - top;
+      if (Math.abs(gap) > 2 && Math.abs(gap) < bestGap) { best = s; bestGap = Math.abs(gap); }
+    });
+    if (!best) return;
+    var target = window.scrollY + best.getBoundingClientRect().top - top;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (target > max) return;
+    busyUntil = Date.now() + 700;
+    window.scrollTo({ top: target, behavior: "smooth" });
+  }
+  function soon() { clearTimeout(timer); timer = setTimeout(settle, 160); }
+
+  window.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+  window.addEventListener("touchend", function () { touching = false; soon(); }, { passive: true });
+  window.addEventListener("touchcancel", function () { touching = false; }, { passive: true });
+  if ("onscrollend" in window) window.addEventListener("scrollend", soon);
+  else window.addEventListener("scroll", soon, { passive: true });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest('a[href^="#"]')) busyUntil = Date.now() + 1500;
+  });
+})();
