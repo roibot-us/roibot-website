@@ -1,7 +1,7 @@
 // The operator interview: the same questions and number fields as the interview guide Doc.
 // Files that start with "_" are not routes. The public form gets SECTIONS, NUMBERS and SHORT from
 // /api/iv-form; TESTS (which belief each question checks) only goes into the private export.
-export const VERSION = "2026-12-26";
+export const VERSION = "2026-12-27";
 
 export const SECTIONS = [
   { id: "A", title: "Your operation today", questions: [
@@ -27,7 +27,7 @@ export const SECTIONS = [
     { id: "D3", q: "Have unit-of-measure or item data mismatches caused chargebacks or rework? How much?" },
     { id: "D4", q: "Before a new system goes in, how do you check that your data can feed it?" },
   ] },
-  { id: "E", title: "When the automation stops", questions: [
+  { id: "E", title: "When the automation stops (skip if you have none yet)", questions: [
     { id: "E1", q: "If your robots or automation stopped for a shift, how much volume could you still move?", chips: ["Almost none", "About a quarter", "About half", "Most of it", "We have no automation"] },
     { id: "E2", q: "How long does recovery take, and how much manual capacity do you keep for it?" },
   ] },

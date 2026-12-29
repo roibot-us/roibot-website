@@ -4,10 +4,13 @@
 //           "config"  {openLink: true|false} turns the open link on or off (off unless turned on)
 //           "switch"  {token, on: true|false} switches one personal link off or back on
 //           "reopen"  {token} lets that person change and send their answers once more
+//           "review"  {id, answers, numbers, note, callNotes, reviewed} saves your corrections after the call.
+//                     Their own answers are kept apart the first time you change them (record.original).
+//                     An id that is an invite with no answers yet starts a set from the call (source "call").
 // DELETE  ?invite=<token> removes the invite and its answers; ?resp=<id> removes one set of answers
 import { json, counted, storeConfig, hasSession, clip } from "./_lib.js";
 import { SECTIONS, NUMBER_GROUPS, SHORT, TESTS, VERSION } from "./_iv-schema.js";
-import { K, KEEP, KEEP_DAYS, newToken, validToken, validId, parse, loadAll, longText, getConfig } from "./_iv.js";
+import { K, KEEP, KEEP_DAYS, newToken, validToken, validId, parse, loadAll, longText, getConfig, cleanAnswers, cleanNumbers, sameAnswers } from "./_iv.js";
 
 function guard(req) {
   if (!hasSession(req)) return json({ error: "signed-out" }, 401);
@@ -93,8 +96,35 @@ async function act(b) {
       await counted([["SET", K.invite(inv.token), JSON.stringify(inv), "EX", String(KEEP)]]);
       return json({ ok: true, invite: inv });
     }
+    if (b.action === "review") return review(b);
     return json({ error: "bad-request" }, 400);
   } catch {
     return json({ error: "store-error" }, 502);
   }
+}
+
+// Your corrections after the call. Their answers as they sent them stay in record.original, so the
+// downloads can show both, and the form never shows them your changes.
+async function review(b) {
+  if (!validId(b.id)) return json({ error: "not-found" }, 404);
+  const { results } = await counted([["GET", K.resp(b.id)], ["GET", K.invite(b.id)]]);
+  const now = Date.now();
+  let r = parse(results[0]);
+  const inv = parse(results[1]);
+  if (!r) {
+    if (!inv) return json({ error: "not-found" }, 404);
+    r = { id: b.id, invite: b.id, source: "call", mode: inv.mode === "short" ? "short" : "full", schema: VERSION, contact: {},
+      answers: {}, numbers: {}, note: "", created: now, updated: now, submitted: null, saves: 0 };
+  }
+  const next = { answers: cleanAnswers(b.answers), numbers: cleanNumbers(b.numbers), note: longText(b.note, 3000) };
+  const changed = !sameAnswers(next, r);
+  if (changed && !r.original && r.source !== "call") r.original = { answers: r.answers || {}, numbers: r.numbers || {}, note: r.note || "", kept: now };
+  Object.assign(r, next);
+  if (changed) r.editedByYou = now;
+  r.callNotes = longText(b.callNotes, 4000);
+  r.reviewed = b.reviewed === true ? (r.reviewed || now) : null;
+  const cmds = [["SET", K.resp(r.id), JSON.stringify(r), "EX", String(KEEP)]];
+  if (!results[0]) cmds.push(["ZADD", K.resps, String(now), r.id]);
+  await counted(cmds);
+  return json({ ok: true, id: r.id, changed, reviewed: r.reviewed });
 }

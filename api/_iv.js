@@ -2,7 +2,9 @@
 // Store layout (same Upstash store as the visitor metrics, prefix "ra:" in production, "ra-test:" elsewhere):
 //   <P>iv:i:<token>   one invite as JSON (who it's for, their intro, short or full form, opened/submitted times)
 //   <P>iv:invites     sorted set of invite tokens by creation time
-//   <P>iv:r:<id>      one set of answers as JSON (id = the invite token, or "o..." for the open link)
+//   <P>iv:r:<id>      one set of answers as JSON (id = the invite token, or "o..." for the open link).
+//                     After a call you can correct it: "original" then holds their answers as sent,
+//                     "callNotes" your notes, "reviewed" when you marked it reviewed.
 //   <P>iv:resps       sorted set of answer ids by last update
 // Every record expires KEEP_DAYS after it was last written.
 import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
@@ -126,6 +128,13 @@ export function cleanNumbers(n) {
   }
   return out;
 }
+
+// True when two sets of answers say the same thing (used to tell whether you changed anything).
+export function sameAnswers(a, b) {
+  const norm = (x) => JSON.stringify([sortObj(x.answers || {}), sortObj(x.numbers || {}), x.note || ""]);
+  return norm(a) === norm(b);
+}
+function sortObj(o) { return Object.keys(o).sort().map((k) => [k, o[k]]); }
 
 // What the private page and the export show for one set of answers.
 export function numbersParsed(numbers) {

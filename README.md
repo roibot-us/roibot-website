@@ -94,6 +94,13 @@ Spam and fake data:
 - Vercel BotID (Basic, free on every plan) checks each save. Its browser script comes from the `botid` package through api/iv-botid.js. On the open link a bot verdict stops the send; on a personal link it is only flagged, so an invited person is never lost to a wrong verdict.
 - Checks on the answers flag what to look at (peak below normal, more pickers than orders, percentages over 100, links in answers, sent within 90 seconds, and more, in api/_iv.js). Flags show on the private page and in both downloads and never block anyone.
 
+After the call:
+
+- On the private page, "Correct after the call" opens every question and number of one set of answers, plus private call notes and "Mark as reviewed". The first change keeps their answers as sent in `original`; they never see your changes on their own page.
+- "Enter answers from the call" on an invite with no answers starts a set from the call (source "call"), for someone who talked instead of typing.
+- If you reopen a link and they send again, the review is cleared, the page says they changed their answers after it, and your earlier version is kept in `yourEarlier`.
+- Downloads: the CSV shows your corrected answers with reviewed, changed_by_you and call_notes columns; `?format=csv&as=sent` gives the answers as each person sent them; the JSON has both (`answers` and `as_sent`).
+
 It uses the same Redis store and `METRICS_PASSWORD` as the visitor metrics; nothing new to set up. A link code is
 16 random characters; whoever holds the link can see and change that person's answers, so send each link only to its
 person. Invites and answers are kept about 13 months after their last change. Preview builds write to test keys,
