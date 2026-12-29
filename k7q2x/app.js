@@ -239,6 +239,9 @@
     return true;
   }
   function rowsExcept(key) { return ALL.filter(function (v) { return passes(v, key); }); }
+  // Cards about what people do on the page (sections, scrolling, devices...) count people only, also under Both.
+  function peopleOnly(key) { return PEOPLE_ONLY.indexOf(key) >= 0; }
+  function rowsFor(key) { var r = rowsExcept(key); return MODE === "all" && peopleOnly(key) ? r.filter(function (v) { return !v.bot; }) : r; }
   function setFilter(key, val) {
     if (F.hasOwnProperty(key) && F[key] === val) delete F[key]; else F[key] = val;
     T.page = 0;
@@ -400,14 +403,14 @@
   var expanded = {};
   function list(key, empty) {
     var c = $("list-" + key); c.textContent = "";
-    var dim = DIMS[key], m = {}, rows = rowsExcept(key), numeric = false;
+    var dim = DIMS[key], m = {}, rows = rowsFor(key), numeric = false;
     rows.forEach(function (v) { var k = dim.get(v); numeric = typeof k === "number"; m[k] = (m[k] || 0) + 1; });
     var items = Object.keys(m).map(function (k) { return [numeric ? Number(k) : k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
     if (key === "utm") items = items.filter(function (x) { return x[0]; });
     if (!items.length) { c.appendChild(el("p", "m-empty", empty || "No " + W().units + " match.")); return; }
     var limit = expanded[key] ? items.length : 8, has = F.hasOwnProperty(key);
     if (has && !items.slice(0, limit).some(function (x) { return x[0] === F[key]; })) limit = items.length;
-    rowsOut(c, items.slice(0, limit).map(function (x) { return { key: x[0], name: dim.fmt ? dim.fmt(x[0]) : String(x[0]), value: x[1], unit: W().unit }; }), rows.length, key);
+    rowsOut(c, items.slice(0, limit).map(function (x) { return { key: x[0], name: dim.fmt ? dim.fmt(x[0]) : String(x[0]), value: x[1], unit: peopleOnly(key) ? "visit" : W().unit }; }), rows.length, key);
     if (items.length > 8) {
       var more = el("button", "m-link m-more", expanded[key] ? "Show fewer" : "Show all " + items.length);
       more.type = "button";
@@ -417,13 +420,13 @@
   }
   function funnel(key, defs) {
     var c = $("list-" + key); c.textContent = "";
-    var rows = rowsExcept(key), dim = DIMS[key];
+    var rows = rowsFor(key), dim = DIMS[key];
     if (!rows.length) { c.appendChild(el("p", "m-empty", "No visits match.")); return; }
     rowsOut(c, defs.map(function (x) { return { key: x[0], name: x[1], value: rows.filter(function (v) { return dim.test(v, x[0]); }).length }; }), rows.length, key, true);
   }
   function clickList() {
     var c = $("list-click"); c.textContent = "";
-    var rows = rowsExcept("click"), m = {};
+    var rows = rowsFor("click"), m = {};
     rows.forEach(function (v) { v.clList.forEach(function (k) { m[k] = (m[k] || 0) + 1; }); });
     var items = Object.keys(m).map(function (k) { return { key: k, name: clickName(k), value: m[k] }; }).sort(function (a, b) { return b.value - a.value; });
     if (!items.length) { c.appendChild(el("p", "m-empty", "No clicks yet.")); return; }
@@ -773,7 +776,7 @@
     var w = $("links"); w.textContent = "";
     var codes = Object.keys(LINKS);
     if (!codes.length) { w.appendChild(el("p", "m-empty", "No named links yet. Make one above, then send it to that person or company.")); return; }
-    var rows = rowsExcept("link"), st = {};
+    var rows = rowsFor("link"), st = {};
     codes.forEach(function (c) { st[c] = { visits: 0, keys: {}, last: 0 }; });
     rows.forEach(function (v) { var x = st[v.lk]; if (x && v.lkName) { x.visits++; x.keys[v.vkey] = 1; x.last = Math.max(x.last, v.t); } });
     var list = codes.map(function (c) { var x = st[c]; return { code: c, name: LINKS[c].name, created: LINKS[c].created, visits: x.visits, people: Object.keys(x.keys).length, last: x.last }; })

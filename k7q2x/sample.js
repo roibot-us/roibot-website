@@ -84,7 +84,7 @@ window.ROIBOT_SAMPLE = (function () {
       var rows = [], byDay = {}, now = Date.now();
       bots.forEach(function (b, bi) {
         for (var si = 0; si < b[2]; si++) {
-          var pl = places[(bi * 3 + si * 5) % places.length], src = ("0000" + Math.floor(rnd() * 1e8).toString(16)).slice(-8) + "ab";
+          var pl = places[(bi * 3 + si * 5) % places.length], src = Math.floor(rnd() * 0xffffffffff).toString(16).padStart(10, "0");
           for (var vi = 0; vi < b[3]; vi++) {
             var t = now - Math.floor(rnd() * 29.5 * 86400000), walk = pick(walks[b[1]]);
             walk.forEach(function (p, k) {
@@ -95,7 +95,7 @@ window.ROIBOT_SAMPLE = (function () {
           }
         }
       });
-      var daily = days.map(function (d) { return { day: d, total: byDay[d] || 0, detailed: byDay[d] || 0 }; });
+      var daily = Object.keys(byDay).sort().map(function (d) { return { day: d, total: byDay[d], detailed: byDay[d] }; });
       return { daily: daily, rows: rows, detailPerDay: 300, detailDays: 90 };
     })()
   };
