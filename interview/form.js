@@ -13,7 +13,7 @@
     window.process = window.process || { env: { NODE_ENV: "production" } };
     import("/api/iv-botid").then(function (m) { m.initBotId({ protect: [{ path: "/api/iv-form", method: "POST" }] }); }).catch(function () {});
   } catch (e) {}
-  var DEFAULT_INTRO = "We're building ROIBOT, a tool that shows a warehouse what robots would actually deliver on its own floor, before anyone buys them. " +
+  var DEFAULT_INTRO = "We're building ROIBOT, a tool that shows a warehouse what its robots would actually deliver on its own floor, whether the fleet runs today or is still a plan. " +
     "Tell us how you decide on warehouse technology, and we'll build the right thing.";
 
   var ICONS = {
@@ -30,7 +30,7 @@
     { short: "Numbers", title: "Your numbers", why: "Rough is fine, and every one is optional. These make your snapshot.", icon: "chart", color: "teal", numbers: true },
     { short: "Worth it?", title: "Before you buy", why: "What seeing results on your own floor first would be worth to you.", icon: "eye", color: "violet", sections: ["R"], note: true },
   ];
-  var DOTS = ["#2563eb", "#f59e0b", "#22c55e", "#f43f5e", "#14b8a6", "#a855f7"];
+  var DOTS = ["#1436d9", "#f59e0b", "#22c55e", "#f43f5e", "#14b8a6", "#a855f7"];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function icon(name, color) { var s = el("span", "f-icon ic-" + color); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + "</svg>"; return s; }
