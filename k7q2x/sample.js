@@ -70,23 +70,33 @@ window.ROIBOT_SAMPLE = (function () {
       { code: "q9vb3d", name: "Contoso robotics team", created: Date.now() - 86400000 }
     ],
     sampleBots: (function () {
-      var bots = [["Googlebot", "Search engine", 90], ["Bingbot", "Search engine", 40], ["GPTBot (OpenAI)", "AI crawler", 35], ["ClaudeBot (Anthropic)", "AI crawler", 22], ["AhrefsBot", "SEO tool", 30], ["LinkedIn link preview", "Link preview", 18], ["Python script", "Script or tool", 25], ["Internet scanner", "Scanner", 20], ["Headless Chrome", "Automated browser", 6]];
-      var paths = { "Search engine": ["/", "/robots.txt", "/sitemap.xml"], "AI crawler": ["/", "/robots.txt"], "SEO tool": ["/", "/robots.txt"], "Link preview": ["/"], "Script or tool": ["/", "/.env", "/wp-login.php"], "Scanner": ["/wp-admin/", "/.git/config", "/phpinfo.php"], "Automated browser": ["/"] };
-      var places = [["US", "Mountain View"], ["US", "Ashburn"], ["IE", "Dublin"], ["DE", "Frankfurt"], ["SG", "Singapore"], ["NL", "Amsterdam"]];
+      // Made-up bots. Each one comes from one or two networks ("sources"), comes back on some days,
+      // and walks through pages in an order, the way real crawlers and scanners do.
+      var bots = [["Googlebot", "Search engine", 2, 9], ["Bingbot", "Search engine", 1, 6], ["GPTBot (OpenAI)", "AI crawler", 2, 5], ["ClaudeBot (Anthropic)", "AI crawler", 1, 4], ["PerplexityBot", "AI crawler", 1, 3],
+        ["ChatGPT user fetch", "AI assistant", 2, 2], ["AhrefsBot", "SEO tool", 1, 5], ["LinkedIn link preview", "Link preview", 2, 2], ["Python script", "Script", 2, 2], ["Internet scanner", "Scanner", 3, 2], ["Headless Chrome", "Automated browser", 1, 1]];
+      var walks = { "Search engine": [["/robots.txt", "/", "/sitemap.xml"], ["/", "/#product"], ["/robots.txt", "/"]], "AI crawler": [["/robots.txt", "/", "/assets/site.css"], ["/", "/robots.txt"], ["/llms.txt", "/"]],
+        "AI assistant": [["/"]], "SEO tool": [["/robots.txt", "/", "/sitemap.xml", "/missing-page"]], "Link preview": [["/"]], "Script": [["/", "/.env", "/wp-login.php"], ["/api/", "/.env"]],
+        "Scanner": [["/wp-admin/", "/.git/config", "/phpinfo.php", "/wp-login.php", "/xmlrpc.php"], ["/.env", "/config.json", "/admin"]], "Automated browser": [["/", "/k7q2x"]] };
+      var places = [["US", "Mountain View", 37.4, -122.1], ["US", "Ashburn", 39.0, -77.5], ["US", "Boardman", 45.8, -119.7], ["IE", "Dublin", 53.3, -6.3], ["DE", "Frankfurt", 50.1, 8.7], ["SG", "Singapore", 1.3, 103.8], ["NL", "Amsterdam", 52.4, 4.9], ["RU", "Moscow", 55.8, 37.6]];
       var seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-      var dims = { name: {}, kind: {}, cc: {}, path: {}, via: {} }, recent = [], daily = [], now = Date.now();
-      for (var d = 29; d >= 0; d--) daily.push({ day: new Date(now - d * 86400000).toISOString().slice(0, 10), total: 0 });
-      bots.forEach(function (b) {
-        for (var i = 0; i < b[2]; i++) {
-          var pl = places[Math.floor(rnd() * places.length)], ps = paths[b[1]], p = ps[Math.floor(rnd() * ps.length)];
-          var via = b[1] === "Automated browser" ? "Ran the page script" : "Asked for the page", t = now - Math.floor(rnd() * 30 * 86400000);
-          dims.name[b[0]] = (dims.name[b[0]] || 0) + 1; dims.kind[b[1]] = (dims.kind[b[1]] || 0) + 1; dims.cc[pl[0]] = (dims.cc[pl[0]] || 0) + 1; dims.path[p] = (dims.path[p] || 0) + 1; dims.via[via] = (dims.via[via] || 0) + 1;
-          daily[29 - Math.floor((now - t) / 86400000)].total++;
-          recent.push({ t: t, n: b[0], k: b[1], p: p, c: pl[0], ci: pl[1], v: via, m: "GET", ua: b[0] + " (made-up example)" });
+      var pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
+      var dayOf = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });
+      var rows = [], byDay = {}, now = Date.now();
+      bots.forEach(function (b, bi) {
+        for (var si = 0; si < b[2]; si++) {
+          var pl = places[(bi * 3 + si * 5) % places.length], src = ("0000" + Math.floor(rnd() * 1e8).toString(16)).slice(-8) + "ab";
+          for (var vi = 0; vi < b[3]; vi++) {
+            var t = now - Math.floor(rnd() * 29.5 * 86400000), walk = pick(walks[b[1]]);
+            walk.forEach(function (p, k) {
+              var tt = t + k * (2000 + Math.floor(rnd() * 20000));
+              rows.push({ t: tt, n: b[0], k: b[1], p: p, c: pl[0], ci: pl[1], g: pl[2] + "," + pl[3], s: src, v: b[1] === "Automated browser" ? "Ran the page script" : "Asked for the page", m: p === "/xmlrpc.php" ? "POST" : "GET", ua: b[0] + " (made-up example)" });
+              var dd = dayOf.format(new Date(tt)); byDay[dd] = (byDay[dd] || 0) + 1;
+            });
+          }
         }
       });
-      recent.sort(function (a, b) { return b.t - a.t; });
-      return { daily: daily, dims: dims, recent: recent.slice(0, 500), capped: 0, detailPerDay: 300 };
+      var daily = days.map(function (d) { return { day: d, total: byDay[d] || 0, detailed: byDay[d] || 0 }; });
+      return { daily: daily, rows: rows, detailPerDay: 300, detailDays: 90 };
     })()
   };
 })();

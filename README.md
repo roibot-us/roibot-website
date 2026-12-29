@@ -57,8 +57,11 @@ Only www.roibot.us and roibot.us are counted. Preview builds count only with `?t
 in the address, and they write to separate test keys. No IP address is stored: a visitor is a
 one-way hash of IP and browser with a random salt that changes daily, so "visitors" are counted per day.
 Browsers that send Global Privacy Control or Do Not Track are not counted, and neither are bots.
-Bots are noted separately (name, kind, country, path asked for, and the last 500 requests), at most
-300 detailed records a day (about 10 commands each); past that only the day's bot total grows.
+Bots are noted separately: each request's bot name, kind, city, path asked for, and a source code
+(a hash of the network address with a salt that changes monthly, so one bot from one network groups
+for the month and the address itself is never stored). At most 300 detailed records a day (about 7
+commands each), kept 90 days; past 300 only the day's bot total grows, and day totals stay 13 months.
+The metrics page has a People / Bots / Both switch, so every chart, the map and the tables show bots too.
 A visit that starts from a named link keeps the link's code; the private page shows the name.
 Daily totals and each visit's record are kept for about 13 months.
 

@@ -56,6 +56,11 @@
 
       <section class="m-filterbar" id="filterbar" aria-live="polite">
         <div class="m-filterbar-row">
+          <div class="m-seg m-mode" role="group" aria-label="Show traffic from">
+            <button type="button" data-mode="people" aria-pressed="true">People</button>
+            <button type="button" data-mode="bots" aria-pressed="false">Bots</button>
+            <button type="button" data-mode="all" aria-pressed="false">Both</button>
+          </div>
           <span class="m-filterbar-label" id="filter-label">Showing every visit in this range.</span>
           <div class="m-chips" id="chips"></div>
           <button type="button" class="m-btn m-btn-small" id="reset" hidden>Reset all</button>
@@ -66,14 +71,14 @@
       <section class="m-kpis" id="kpis" aria-label="Totals"></section>
 
       <section class="m-card">
-        <div class="m-card-head"><h2>Visitors per day</h2><button type="button" class="m-link" data-table="daily">Show as table</button></div>
+        <div class="m-card-head"><h2 data-l-people="Visitors per day" data-l-bots="Bot requests per day" data-l-all="Visits and bot requests per day">Visitors per day</h2><button type="button" class="m-link" data-table="daily">Show as table</button></div>
         <div class="m-chart" id="chart-daily"></div>
         <div class="m-table-wrap" id="table-daily" hidden></div>
       </section>
 
       <section class="m-card" aria-labelledby="map-title">
         <div class="m-card-head">
-          <h2 id="map-title">Where visits come from</h2>
+          <h2 id="map-title" data-l-people="Where visits come from" data-l-bots="Where bot requests come from" data-l-all="Where visits and bot requests come from">Where visits come from</h2>
           <div class="m-map-tools" role="group" aria-label="Map zoom">
             <button type="button" class="m-btn m-btn-small" id="map-in" aria-label="Zoom in">+</button>
             <button type="button" class="m-btn m-btn-small" id="map-out" aria-label="Zoom out">−</button>
@@ -88,7 +93,7 @@
         </div>
       </section>
 
-      <section class="m-card" id="links-card" aria-labelledby="links-title">
+      <section class="m-card" data-only="people all" id="links-card" aria-labelledby="links-title">
         <div class="m-card-head"><h2 id="links-title">Named links</h2><span class="m-muted m-small">who opened the link you sent</span></div>
         <p class="m-muted m-small">Make a link for one person or company and send it to them. Visits that start from that link show under the name you give here. Names are kept only in your private store. Your own clicks on these links aren't counted while this browser is marked as yours.</p>
         <form class="m-link-form" id="link-form">
@@ -100,24 +105,24 @@
       </section>
 
       <div class="m-grid">
-        <section class="m-card"><div class="m-card-head"><h2>Where visitors come from</h2></div><div id="list-src"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Campaigns (UTM tags)</h2></div><div id="list-utm"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2 data-l-people="Where visitors come from" data-l-bots="Which bots" data-l-all="Came via, or which bot">Where visitors come from</h2></div><div id="list-src"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2 data-l-people="Campaigns (UTM tags)" data-l-bots="What kind of bot" data-l-all="Campaign, or kind of bot">Campaigns (UTM tags)</h2></div><div id="list-utm"></div></section>
         <section class="m-card"><div class="m-card-head"><h2>Countries</h2></div><div id="list-cc"></div></section>
         <section class="m-card"><div class="m-card-head"><h2>Cities</h2></div><div id="list-place"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Devices</h2></div><div id="list-device"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Browsers</h2></div><div id="list-browser"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Operating systems</h2></div><div id="list-os"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Screen widths</h2></div><div id="list-screen"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>Languages</h2></div><div id="list-lang"></div></section>
-        <section class="m-card"><div class="m-card-head"><h2>First page</h2></div><div id="list-page"></div></section>
+        <section class="m-card" data-only="people all"><div class="m-card-head"><h2>Devices</h2></div><div id="list-device"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2 data-l-people="Browsers" data-l-bots="How it was seen" data-l-all="Browser, or how a bot was seen">Browsers</h2></div><div id="list-browser"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2 data-l-people="Operating systems" data-l-bots="Request type" data-l-all="Operating system, or request type">Operating systems</h2></div><div id="list-os"></div></section>
+        <section class="m-card" data-only="people all"><div class="m-card-head"><h2>Screen widths</h2></div><div id="list-screen"></div></section>
+        <section class="m-card" data-only="people all"><div class="m-card-head"><h2>Languages</h2></div><div id="list-lang"></div></section>
+        <section class="m-card"><div class="m-card-head"><h2 data-l-people="First page" data-l-bots="Pages asked for" data-l-all="First page, or page a bot asked for">First page</h2></div><div id="list-page"></div></section>
       </div>
 
       <section class="m-card">
-        <div class="m-card-head"><h2>Visits by hour of day</h2><span class="m-muted m-small">Pacific time</span></div>
+        <div class="m-card-head"><h2 data-l-people="Visits by hour of day" data-l-bots="Bot requests by hour of day" data-l-all="Visits and bot requests by hour of day">Visits by hour of day</h2><span class="m-muted m-small">Pacific time</span></div>
         <div class="m-chart m-chart-short" id="chart-hour"></div>
       </section>
 
-      <div class="m-grid">
+      <div class="m-grid" data-only="people all">
         <section class="m-card"><div class="m-card-head"><h2>Sections seen</h2><span class="m-muted m-small">share of visits</span></div><div id="list-section"></div></section>
         <section class="m-card"><div class="m-card-head"><h2>How far visitors scroll</h2><span class="m-muted m-small">share of visits</span></div><div id="list-scroll"></div></section>
         <section class="m-card"><div class="m-card-head"><h2>How long visitors stay engaged</h2><span class="m-muted m-small">share of visits</span></div><div id="list-reach"></div></section>
@@ -126,8 +131,8 @@
 
       <section class="m-card" id="visits-card" aria-labelledby="visits-title">
         <div class="m-card-head">
-          <h2 id="visits-title">Visitors and visits</h2>
-          <button type="button" class="m-link" id="csv">Download these visits as CSV</button>
+          <h2 id="visits-title" data-l-people="Visitors and visits" data-l-bots="Bots and their requests" data-l-all="Visitors, bots and visits">Visitors and visits</h2>
+          <button type="button" class="m-link" id="csv" data-l-people="Download these visits as CSV" data-l-bots="Download these bot requests as CSV" data-l-all="Download these rows as CSV">Download these visits as CSV</button>
         </div>
         <p class="m-muted m-small" id="visits-note"></p>
 
@@ -136,8 +141,8 @@
         <div class="m-sub">
           <div class="m-sub-head">
             <div class="m-seg" role="tablist" aria-label="List by">
-              <button type="button" role="tab" id="tab-people" aria-selected="true">Each visitor</button>
-              <button type="button" role="tab" id="tab-visits" aria-selected="false">Each visit</button>
+              <button type="button" role="tab" id="tab-people" aria-selected="true" data-l-people="Each visitor" data-l-bots="Each bot" data-l-all="Each visitor or bot">Each visitor</button>
+              <button type="button" role="tab" id="tab-visits" aria-selected="false" data-l-people="Each visit" data-l-bots="Each request" data-l-all="Each visit or request">Each visit</button>
             </div>
             <label class="m-search">Search<input id="f-q" type="search" placeholder="City, site, campaign, visitor"></label>
           </div>
@@ -152,33 +157,15 @@
 
         <div class="m-sub">
           <div class="m-sub-head">
-            <h3>Summary of these visits</h3>
+            <h3 data-l-people="Summary of these visits" data-l-bots="Summary of these bot requests" data-l-all="Summary of these visits and bot requests">Summary of these visits</h3>
             <label>Group by<select id="group-by">
               <option value="cc">Country</option><option value="place">City</option><option value="src">Came via</option>
               <option value="utm">Campaign</option><option value="device">Device</option><option value="browser">Browser</option>
               <option value="os">Operating system</option><option value="screen">Screen width</option><option value="lang">Language</option>
-              <option value="page">First page</option><option value="day">Day</option><option value="weekday">Day of week</option><option value="hour">Hour of day</option>
+              <option value="page">First page</option><option value="type" hidden>People or bots</option><option value="day">Day</option><option value="weekday">Day of week</option><option value="hour">Hour of day</option>
             </select></label>
           </div>
           <div class="m-table-wrap" id="groups"></div>
-        </div>
-      </section>
-
-      <section class="m-card m-bots" id="bots-card" aria-labelledby="bots-title">
-        <div class="m-card-head"><h2 id="bots-title">Bots</h2><span class="m-muted m-small">kept out of every number above</span></div>
-        <p class="m-muted m-small" id="bots-note">Search engines, AI crawlers, link previews, monitors and scripts. Most never run the page's counter, so they are noted when they ask for a page. No IP addresses are kept.</p>
-        <div class="m-sum" id="bots-sum"></div>
-        <div class="m-chart m-chart-short" id="chart-bots"></div>
-        <div class="m-bot-filter" id="bot-filter" hidden></div>
-        <div class="m-grid m-grid-plain">
-          <div><h3 class="m-h3">Which bots</h3><div id="bot-name"></div></div>
-          <div><h3 class="m-h3">What kind</h3><div id="bot-kind"></div></div>
-          <div><h3 class="m-h3">Where from</h3><div id="bot-cc"></div></div>
-          <div><h3 class="m-h3">What they asked for</h3><div id="bot-path"></div></div>
-        </div>
-        <div class="m-sub">
-          <div class="m-sub-head"><h3>Recent bot requests</h3><span class="m-muted m-small">Click a bot, kind, place or page above to show only those requests</span></div>
-          <div class="m-table-wrap" id="bot-recent"></div>
         </div>
       </section>
 

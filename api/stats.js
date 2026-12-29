@@ -29,6 +29,7 @@ export async function GET(req) {
     ["HGETALL", P + "vcount"],
     ["DBSIZE"],
     ["HGET", usageKey(), "cmds"],
+    ["HGETALL", P + "botkept"],
   );
 
   try {
@@ -51,11 +52,13 @@ export async function GET(req) {
     const at = days.length * per;
     const oldest = lastDays(400)[0].slice(0, 7);
     const kept = Object.entries(toObj(r[at + 1])).filter(([m]) => m >= oldest).reduce((a, [, b]) => a + b, 0);
+    const botOldest = lastDays(92)[0].slice(0, 7);
+    const botsKept = Object.entries(toObj(r[at + 4])).filter(([m]) => m >= botOldest).reduce((a, [, b]) => a + b, 0);
     const store = {
       commands: Number(r[at + 3]) || 0, commandLimit: MONTHLY_COMMANDS, pauseAt: PAUSE_AT,
-      visitsKept: kept, keys: Number(r[at + 2]) || 0,
-      // about 1 KB per kept visit plus small daily counters; the free plan holds 250 MB
-      estMB: Math.round((kept * 1 + (Number(r[at + 2]) || 0) * 0.2) / 102.4) / 10, storageLimitMB: 250,
+      visitsKept: kept, botsKept, keys: Number(r[at + 2]) || 0,
+      // about 1 KB per kept visit, 0.4 KB per detailed bot request, plus small daily counters; the free plan holds 250 MB
+      estMB: Math.round((kept * 1 + botsKept * 0.4 + (Number(r[at + 2]) || 0) * 0.2) / 102.4) / 10, storageLimitMB: 250,
     };
     return json({ tz: TZ, days: n, from: days[0], to: days[days.length - 1], totals, daily, dims,
       live: Number(r[at]) || 0, visitsInRange: totals.visits || 0, store, test: !P.startsWith("ra:") });

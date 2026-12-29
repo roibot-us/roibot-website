@@ -1,6 +1,7 @@
 // Bot traffic, kept apart from visitor counts. Used by middleware.js (page requests from bots)
 // and api/collect.js (bots that ran the page script). No IP addresses are stored.
-import { P, DAY_TTL, counted, storeConfig, dayOf, clip, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
+import { randomBytes } from "node:crypto";
+import { P, DAY_TTL, redis, counted, storeConfig, dayOf, clip, clientIp, sha, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
 
 // [pattern, name, kind]. First match wins, so specific names come before general ones.
 const KNOWN = [
@@ -89,7 +90,24 @@ export function cleanBotPath(p) {
   return clip(path, 80) + (q >= 0 ? "?…" : "");
 }
 
-// Adds one bot request to the day's bot counts and the recent-requests list.
+// A random salt that changes every month, kept only in the store. It turns a bot's network address
+// into a short source code, so the same bot coming back from the same place can be grouped within a
+// month, while the address itself is never stored and can't be read back from the code.
+let monthSalt = { m: "", salt: "" };
+async function botSalt(day) {
+  const m = day.slice(0, 7);
+  if (monthSalt.m === m) return monthSalt.salt;
+  const key = P + "botsalt:" + m, fresh = randomBytes(16).toString("hex");
+  const [, salt] = await redis([["SET", key, fresh, "NX", "EX", String(40 * 86400)], ["GET", key]]);
+  monthSalt = { m, salt: salt || fresh };
+  return monthSalt.salt;
+}
+
+// Adds one bot request: the day's bot total always, and a detailed record (one list per day, kept
+// BOT_DETAIL_DAYS) for the first BOT_DAILY_DETAIL requests of the day. About 7 store commands for a
+// detailed request, 3 after that.
+export const BOT_DETAIL_DAYS = 90; // detailed bot records are kept this long; day totals stay about 13 months
+
 export async function recordBot(req, { path, via, info }) {
   if (!storeConfig()) return;
   const ua = req.headers.get("user-agent") || "";
@@ -100,15 +118,11 @@ export async function recordBot(req, { path, via, info }) {
   const cc = clip(req.headers.get("x-vercel-ip-country") || "", 3) || "??";
   let city = "";
   try { city = clip(decodeURIComponent(req.headers.get("x-vercel-ip-city") || ""), 40); } catch {}
-  const p = cleanBotPath(path);
-  const entry = JSON.stringify({ t: Date.now(), n: info.name, k: info.kind, p, c: cc, ci: city, v: via, m: clip(req.method || "GET", 7), ua: clip(ua, 160) });
-  await counted([
-    ["HINCRBY", key, "name:" + info.name, 1],
-    ["HINCRBY", key, "kind:" + info.kind, 1],
-    ["HINCRBY", key, "cc:" + cc, 1],
-    ["HINCRBY", key, "path:" + p, 1],
-    ["HINCRBY", key, "via:" + via, 1],
-    ["LPUSH", P + "blog", entry],
-    ["LTRIM", P + "blog", 0, 499],
-  ]);
+  const lat = Number(req.headers.get("x-vercel-ip-latitude")), lon = Number(req.headers.get("x-vercel-ip-longitude"));
+  const geo = Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon) ? (Math.round(lat * 10) / 10) + "," + (Math.round(lon * 10) / 10) : "";
+  const ip = clientIp(req);
+  const src = ip ? sha((await botSalt(day)) + "|" + ip).slice(0, 10) : "";
+  const entry = JSON.stringify({ t: Date.now(), n: info.name, k: info.kind, p: cleanBotPath(path), c: cc, ci: city, g: geo, s: src, v: via, m: clip(req.method || "GET", 7), ua: clip(ua, 120) });
+  const list = P + "bl:" + day;
+  await counted([["RPUSH", list, entry], ["EXPIRE", list, BOT_DETAIL_DAYS * 86400], ["HINCRBY", P + "botkept", day.slice(0, 7), 1]]);
 }

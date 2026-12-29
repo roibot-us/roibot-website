@@ -206,3 +206,10 @@ button.m-row.is-dim:hover { opacity: 1; }
 .m-h3 { font-size: 14px; margin: 0 0 8px; }
 .m-bot-filter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .m-bots .m-chart { margin-top: 6px; }
+
+/* People / Bots / Both switch, and a bot's pages in order */
+.m-mode { margin-right: .5rem; }
+.m-mode button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.m-path { max-width: 30rem; line-height: 1.7; }
+.m-path code { font-size: .78rem; padding: .05rem .3rem; border-radius: 4px; background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
+.m-path-sep { margin: 0 .25rem; color: var(--muted); }

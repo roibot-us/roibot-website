@@ -25,8 +25,9 @@ function run([cmd, ...a]) {
     case "ZREMRANGEBYSCORE": { const z = db.get(a[0]); if (!z) return 0; let n = 0; for (const [k, v] of z) if (v <= Number(a[2])) { z.delete(k); n++; } return n; }
     case "ZCOUNT": { const z = db.get(a[0]); if (!z) return 0; return [...z.values()].filter((v) => v >= Number(a[1])).length; }
     case "LPUSH": { if (!db.has(a[0])) db.set(a[0], []); db.get(a[0]).unshift(...a.slice(1)); return db.get(a[0]).length; }
+    case "RPUSH": { if (!db.has(a[0])) db.set(a[0], []); db.get(a[0]).push(...a.slice(1)); return db.get(a[0]).length; }
     case "LTRIM": { const l = db.get(a[0]); if (l) l.splice(Number(a[2]) + 1); return "OK"; }
-    case "LRANGE": return (db.get(a[0]) || []).slice(Number(a[1]), Number(a[2]) + 1);
+    case "LRANGE": { const l = db.get(a[0]) || [], e = Number(a[2]); return l.slice(Number(a[1]), e < 0 ? l.length + e + 1 : e + 1); }
     case "ZREM": { const z = db.get(a[0]); return z && z.delete(a[1]) ? 1 : 0; }
     case "ZCARD": return db.get(a[0])?.size || 0;
     case "HLEN": { const m = db.get(a[0]); return m instanceof Map ? m.size : 0; }
@@ -183,12 +184,25 @@ middleware(new Request("https://www.roibot.us/wp-login.php?x=1", { headers: { "u
 assert.equal(pending.length, 2);
 await Promise.all(pending);
 const bj = await (await botsApi(new Request("https://www.roibot.us/api/bots?days=7", { headers: { cookie } }))).json();
-// Googlebot ran the page script earlier (visitCCCC3), plus the two page requests here
+// Googlebot ran the page script earlier (visitCCCC3), plus the page requests here
 assert.equal(bj.daily.reduce((a, d) => a + d.total, 0), 3);
-assert.equal(bj.dims.name["GPTBot (OpenAI)"], 1); assert.equal(bj.dims.name.Googlebot, 1); assert.equal(bj.dims.kind["Script or tool"], 1);
-assert.equal(bj.dims.path["/wp-login.php?…"], 1); assert.equal(bj.dims.cc.NL, 1);
-assert.equal(bj.dims.via["Ran the page script"], 1); assert.equal(bj.dims.via["Asked for the page"], 2);
-assert.equal(bj.recent.length, 3); assert.equal(bj.recent[0].n, "Python script");
+assert.equal(bj.daily.reduce((a, d) => a + d.detailed, 0), 3);
+const byName = (n) => bj.rows.filter((x) => x.n === n);
+assert.equal(byName("GPTBot (OpenAI)").length, 1); assert.equal(byName("Googlebot").length, 1);
+const py = byName("Python script")[0];
+assert.equal(py.k, "Script or tool"); assert.equal(py.p, "/wp-login.php?…"); assert.equal(py.c, "NL"); assert.equal(py.v, "Asked for the page");
+assert.equal(byName("Googlebot")[0].v, "Ran the page script");
+// a bot's source is a short code, the same for the same network, and never the address
+const gpt = byName("GPTBot (OpenAI)")[0];
+assert.match(gpt.s, /^[0-9a-f]{10}$/);
+assert.ok(!JSON.stringify(bj).includes("203.0.113.99"));
+// the same bot from the same network again gets the same source code
+middleware(new Request("https://www.roibot.us/", { headers: { "user-agent": "Mozilla/5.0 (compatible; GPTBot/1.2)", "x-vercel-ip-country": "US", "x-forwarded-for": "203.0.113.99" } }), ctx);
+await Promise.all(pending);
+const bj2 = await (await botsApi(new Request("https://www.roibot.us/api/bots?days=7", { headers: { cookie } }))).json();
+const gpts = bj2.rows.filter((x) => x.n === "GPTBot (OpenAI)");
+assert.equal(gpts.length, 2); assert.equal(gpts[0].s, gpts[1].s); assert.equal(gpts[0].p, "/robots.txt"); assert.equal(gpts[1].p, "/");
+assert.equal(bj2.detailDays, 90);
 r = await botsApi(new Request("https://www.roibot.us/api/bots?days=7"));
 assert.equal(r.status, 401);
 r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7"));
