@@ -19,8 +19,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/hero-floor.webp" imagesrcset="assets/img/hero-floor-1200.webp 1200w, assets/img/hero-floor.webp 2400w" imagesizes="100vw">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -32,7 +31,10 @@
         <img class="brand-mark" src="assets/favicon.svg" width="32" height="32" alt="">
         <span>ROIBOT<em>.us</em></span>
       </a>
-      <nav aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
+        <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav aria-label="Main" id="main-nav">
         <ul class="nav">
           <li><a href="#product">Product</a></li>
           <li><a href="#results">Results</a></li>
@@ -49,15 +51,12 @@
 
     <!-- HERO -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media" aria-hidden="true">
-        <img src="assets/img/hero-floor.webp" srcset="assets/img/hero-floor-1200.webp 1200w, assets/img/hero-floor.webp 2400w" sizes="100vw" width="2400" height="1350" alt="" fetchpriority="high" decoding="async">
-      </div>
-      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
 
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow"><span class="dot"></span> Fleet simulation for warehouse robots</p>
-          <h1 id="hero-title">Know what your robots will deliver before you buy them.</h1>
+          <h1 id="hero-title">Know what your robots will deliver <span class="hl">before you buy them.</span></h1>
           <p class="lede">ROIBOT.us builds a working model of your floor, robots and shifts, runs a whole shift in seconds, and shows the totes, the time and the value it delivers. Decide with evidence, not vendor promises.</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href="mailto:contact@roibot.us?subject=ROIBOT.us%20demo%20request&amp;body=Hi%20ROIBOT.us%20team%2C%0A%0AI%27d%20like%20to%20book%20a%20demo.%0A%0ACompany%3A%0ARobots%20and%20site%3A%0AWhat%20we%27re%20weighing%3A%0A">Book a demo</a>
@@ -140,7 +139,6 @@
             <li>Finance and investment teams</li>
           </ul>
           <a class="scroll-cue" href="#product">See a run in detail <span aria-hidden="true">&darr;</span></a>
-          <span class="hero-credit">Background: 3D illustration</span>
         </div>
       </div>
     </section>
