@@ -52,7 +52,8 @@ window.ROIBOT_SAMPLE = (function () {
         var cl = []; for (var c = 0; c < Math.floor(eng / 70000) && c < kinds.length; c++) cl.push(kinds[(c + i) % kinds.length]);
         if (demo) cl.push("demo: " + demo);
         if (t > now) t = now - 60000;
-        var row = { t: t, last: t + eng + 20000, place: place, geo: geo[place], who: who, cl: cl.sort().join("\u001f"), ld: 800 + Math.round(rnd() * 1400), src: src,
+        var lk = !again && src === "Direct" && rnd() < 0.12 ? ["k3m8pq", "t7wxa2", "n4hcz9"][Math.floor(rnd() * 3)] : (again ? again.lk : "");
+        var row = { lk: lk, t: t, last: t + eng + 20000, place: place, geo: geo[place], who: who, cl: cl.sort().join("\u001f"), ld: 800 + Math.round(rnd() * 1400), src: src,
           utm: src === "linkedin.com" && rnd() < 0.45 ? "linkedin / social / launch-post" : "", dev: dev,
           screen: phone ? "Under 480 px" : pick([["1280 to 1919 px", 5], ["1920 px and up", 2], ["820 to 1279 px", 1]]),
           lang: pick([["en", 20], ["de", 1], ["ja", 0.4]]), page: "/", pages: 1, eng: eng,
@@ -61,6 +62,31 @@ window.ROIBOT_SAMPLE = (function () {
         if (!again) people.push(row);
       }
       return out.sort(function (a, b) { return b.t - a.t; });
+    })(),
+    sampleLinks: [
+      { code: "k3m8pq", name: "Jane Lee, Acme Logistics", created: Date.now() - 20 * 86400000 },
+      { code: "t7wxa2", name: "Northwind investor deck", created: Date.now() - 12 * 86400000 },
+      { code: "n4hcz9", name: "Ravi, Bluepeak 3PL", created: Date.now() - 5 * 86400000 },
+      { code: "q9vb3d", name: "Contoso robotics team", created: Date.now() - 86400000 }
+    ],
+    sampleBots: (function () {
+      var bots = [["Googlebot", "Search engine", 90], ["Bingbot", "Search engine", 40], ["GPTBot (OpenAI)", "AI crawler", 35], ["ClaudeBot (Anthropic)", "AI crawler", 22], ["AhrefsBot", "SEO tool", 30], ["LinkedIn link preview", "Link preview", 18], ["Python script", "Script or tool", 25], ["Internet scanner", "Scanner", 20], ["Headless Chrome", "Automated browser", 6]];
+      var paths = { "Search engine": ["/", "/robots.txt", "/sitemap.xml"], "AI crawler": ["/", "/robots.txt"], "SEO tool": ["/", "/robots.txt"], "Link preview": ["/"], "Script or tool": ["/", "/.env", "/wp-login.php"], "Scanner": ["/wp-admin/", "/.git/config", "/phpinfo.php"], "Automated browser": ["/"] };
+      var places = [["US", "Mountain View"], ["US", "Ashburn"], ["IE", "Dublin"], ["DE", "Frankfurt"], ["SG", "Singapore"], ["NL", "Amsterdam"]];
+      var seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      var dims = { name: {}, kind: {}, cc: {}, path: {}, via: {} }, recent = [], daily = [], now = Date.now();
+      for (var d = 29; d >= 0; d--) daily.push({ day: new Date(now - d * 86400000).toISOString().slice(0, 10), total: 0 });
+      bots.forEach(function (b) {
+        for (var i = 0; i < b[2]; i++) {
+          var pl = places[Math.floor(rnd() * places.length)], ps = paths[b[1]], p = ps[Math.floor(rnd() * ps.length)];
+          var via = b[1] === "Automated browser" ? "Ran the page script" : "Asked for the page", t = now - Math.floor(rnd() * 30 * 86400000);
+          dims.name[b[0]] = (dims.name[b[0]] || 0) + 1; dims.kind[b[1]] = (dims.kind[b[1]] || 0) + 1; dims.cc[pl[0]] = (dims.cc[pl[0]] || 0) + 1; dims.path[p] = (dims.path[p] || 0) + 1; dims.via[via] = (dims.via[via] || 0) + 1;
+          daily[29 - Math.floor((now - t) / 86400000)].total++;
+          recent.push({ t: t, n: b[0], k: b[1], p: p, c: pl[0], ci: pl[1], v: via, m: "GET", ua: b[0] + " (made-up example)" });
+        }
+      });
+      recent.sort(function (a, b) { return b.t - a.t; });
+      return { daily: daily, dims: dims, recent: recent.slice(0, 500), capped: 0, detailPerDay: 300 };
     })()
   };
 })();

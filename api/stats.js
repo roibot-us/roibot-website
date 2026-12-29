@@ -15,11 +15,13 @@ export async function GET(req) {
   const url = new URL(req.url);
   const n = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
   const days = lastDays(n);
+  // ?lite=1 skips the per-day breakdowns: the page works those out from the visit list itself.
+  const dimsWanted = url.searchParams.get("lite") === "1" ? [] : DIMS;
 
   const cmds = [];
   days.forEach((d) => {
     cmds.push(["HGETALL", P + "d:" + d + ":n"], ["PFCOUNT", P + "d:" + d + ":uv"]);
-    DIMS.forEach((k) => cmds.push(["HGETALL", P + "d:" + d + ":" + k]));
+    dimsWanted.forEach((k) => cmds.push(["HGETALL", P + "d:" + d + ":" + k]));
   });
   const now = Date.now();
     cmds.push(
@@ -31,7 +33,7 @@ export async function GET(req) {
 
   try {
     const { results: r } = await counted(cmds);
-    const per = 2 + DIMS.length;
+    const per = 2 + dimsWanted.length;
     const totals = {};
     const dims = Object.fromEntries(DIMS.map((k) => [k, {}]));
     const daily = days.map((d, i) => {
@@ -40,7 +42,7 @@ export async function GET(req) {
       const uv = Number(r[base + 1]) || 0;
       for (const [k, v] of Object.entries(t)) totals[k] = (totals[k] || 0) + v;
       totals.uv = (totals.uv || 0) + uv;
-      DIMS.forEach((k, j) => {
+      dimsWanted.forEach((k, j) => {
         const o = toObj(r[base + 2 + j]);
         for (const [f, v] of Object.entries(o)) dims[k][f] = (dims[k][f] || 0) + v;
       });

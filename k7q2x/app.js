@@ -44,7 +44,7 @@
     if (/[?&]sample\b/.test(location.search) && !/(^|\.)roibot\.us$/.test(location.hostname)) {
       var sc = document.createElement("script");
       sc.src = "/k7q2x/sample.js";
-      sc.onload = function () { data = window.ROIBOT_SAMPLE; show("controls", true); visitsLoaded(data.sampleVisits.slice()); };
+      sc.onload = function () { data = window.ROIBOT_SAMPLE; setLinks({ links: data.sampleLinks }); BOTS = data.sampleBots; show("controls", true); visitsLoaded(data.sampleVisits.slice()); };
       document.head.appendChild(sc);
       return;
     }
@@ -89,7 +89,7 @@
     if (data && data.sample) { visitsLoaded(data.sampleVisits.slice()); return; }
     var id = ++loadId;
     $("refresh").disabled = true;
-    api("/api/stats?days=" + days).then(function (d) {
+    api("/api/stats?lite=1&days=" + days).then(function (d) {
       if (id !== loadId) return;
       if (d._status === 401) { $("refresh").disabled = false; show("dash", false); show("controls", false); show("login", true); return; }
       if (d.error === "no-store") { $("refresh").disabled = false; notice("Signed in. Visit counting isn't connected yet: the site needs its free Upstash Redis database linked in Vercel. Numbers appear here once it is."); return; }
@@ -98,8 +98,11 @@
       notice("Loading visits…");
       var windows = [], left = days, skip = 0;
       while (left > 0) { var n = Math.min(31, left); windows.push([n, skip]); skip += n; left -= n; }
-      return Promise.all(windows.map(function (w) { return api("/api/visits?days=" + w[0] + "&skip=" + w[1]); })).then(function (parts) {
+      return Promise.all([Promise.all(windows.map(function (w) { return api("/api/visits?days=" + w[0] + "&skip=" + w[1]); })), api("/api/links"), api("/api/bots?days=" + days)]).then(function (res) {
         if (id !== loadId) return;
+        var parts = res[0];
+        setLinks(res[1]);
+        BOTS = res[2] && !res[2].error && res[2]._status === 200 ? res[2] : { error: true };
         $("refresh").disabled = false;
         if (parts.some(function (r) { return r._status === 401; })) { show("dash", false); show("login", true); return; }
         if (parts.some(function (r) { return r.error; })) { notice("Couldn't load the visits. Try Refresh."); return; }
@@ -119,7 +122,13 @@
   var ptParts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", weekday: "long", hourCycle: "h23" });
   var whenFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   var timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
-  var ALL = [];
+  var ALL = [], LINKS = {}, BOTS = null;
+  function setLinks(r) {
+    LINKS = {};
+    ((r && r.links) || []).forEach(function (l) { LINKS[l.code] = l; });
+    ALL.forEach(linkName);
+  }
+  function linkName(v) { v.lkName = v.lk && LINKS[v.lk] ? LINKS[v.lk].name : ""; }
   function enrich(v, i) {
     v.n = i;
     var p = v.place || "", k = p.lastIndexOf(", ");
@@ -139,6 +148,7 @@
     var g = (v.geo || "").split(",");
     v.lat = g.length === 2 ? Number(g[0]) : NaN; v.lon = g.length === 2 ? Number(g[1]) : NaN;
     v.utm = v.utm || "";
+    v.lk = v.lk || ""; linkName(v);
     return v;
   }
   function visitsLoaded(list) {
@@ -172,14 +182,16 @@
     page: { name: "First page", get: function (v) { return v.page; } },
     section: { name: "Saw", test: function (v, s) { return v.secList.indexOf(s) >= 0; }, fmt: function (s) { return SECTION_NAMES[s] || s; } },
     scroll: { name: "Scrolled", test: function (v, m) { return v.scroll >= m; }, fmt: function (m) { return m === 100 ? "all the way down" : m + "% or more"; } },
-    reach: { name: "Engaged", test: function (v, s) { return v.eng >= s * 1000; }, fmt: function (s) { return s < 60 ? s + " s or more" : s / 60 + " min or more"; } },
+    reach: { name: "Engaged", test: function (v, r) { var p = r.split("-"); return v.eng >= Number(p[0]) * 1000 && (p[1] === "" || v.eng < Number(p[1]) * 1000); }, fmt: function (r) { for (var i = 0; i < REACH.length; i++) if (REACH[i][0] === r) return REACH[i][1].toLowerCase(); return r === "10-" ? "10 s or more" : r; } },
     click: { name: "Clicked", test: function (v, c) { return v.clList.indexOf(c) >= 0; }, fmt: clickName },
     demo: { name: "Book a demo", test: function (v) { return !!v.demo; }, fmt: function () { return "clicked"; } },
     visitor: { name: "Visitor", get: function (v) { return v.vkey; }, fmt: visitorName },
+    link: { name: "Named link", get: function (v) { return v.lkName ? v.lk : ""; }, fmt: function (c) { return LINKS[c] ? LINKS[c].name : "a deleted link"; } },
     visit: { name: "Visit", get: function (v) { return v.n; }, fmt: function (n) { var v = ALL[n]; return v ? v.when + " from " + v.city : "one visit"; } },
-    q: { name: "Search", test: function (v, q) { return (v.city + " " + v.src + " " + v.utm + " " + v.page + " " + v.dev + " " + v.tag).toLowerCase().indexOf(q) >= 0; }, fmt: function (q) { return "“" + q + "”"; } }
+    q: { name: "Search", test: function (v, q) { return (v.city + " " + v.src + " " + v.utm + " " + v.page + " " + v.dev + " " + v.tag + " " + v.lkName).toLowerCase().indexOf(q) >= 0; }, fmt: function (q) { return "“" + q + "”"; } }
   };
-  var ORDER = ["visit", "visitor", "day", "hour", "weekday", "cc", "place", "src", "utm", "device", "browser", "os", "screen", "lang", "page", "section", "scroll", "reach", "click", "demo", "q"];
+  var REACH = [["0-1", "Under 1 s"], ["1-3", "1 to 3 s"], ["3-10", "3 to 10 s"], ["10-30", "10 to 30 s"], ["30-60", "30 s to 1 min"], ["60-180", "1 to 3 min"], ["180-600", "3 to 10 min"], ["600-", "10 min or more"]];
+  var ORDER = ["visit", "visitor", "link", "day", "hour", "weekday", "cc", "place", "src", "utm", "device", "browser", "os", "screen", "lang", "page", "section", "scroll", "reach", "click", "demo", "q"];
   var F = {};
   function clickName(c) { var i = c.indexOf(": "); return i > 0 ? c.slice(i + 2) : c; }
   function visitorName(key) {
@@ -241,9 +253,11 @@
     hourChart();
     funnel("section", SECTIONS.map(function (s) { return [s, SECTION_NAMES[s]]; }));
     funnel("scroll", [25, 50, 75, 100].map(function (m) { return [m, m === 100 ? "All the way down" : m + "% of the page"]; }));
-    funnel("reach", [[10, "10 s or more"], [30, "30 s or more"], [60, "1 min or more"], [180, "3 min or more"], [600, "10 min or more"]]);
+    funnel("reach", REACH);
     clickList();
+    linksCard();
     explorer(shown);
+    botsSection();
     storeUse(d);
   }
 
@@ -258,10 +272,10 @@
       ["Visits", nf.format(n), "a visit ends after 30 min idle"],
       ["Page views", nf.format(pages), ""],
       ["Engaged time per visit", n ? dur(eng / n) : "–", "tab open and in use"],
-      ["Engaged visits", pct(engaged, n), nf.format(engaged) + " stayed 10 s or more", "reach", 10],
+      ["Engaged visits", pct(engaged, n), nf.format(engaged) + " stayed 10 s or more", "reach", "10-"],
       ["Book a demo clicks", nf.format(demo), pct(demo, n) + " of visits clicked", "demo", "yes"],
       ["On the site now", nf.format((data && data.live) || 0), "whole site, last 5 min"],
-      ["Page load time", ldn ? (ld / ldn / 1000).toFixed(1) + " s" : "–", "average, full load"]
+      ["Page load time", ldn ? (ld / ldn / 1000).toFixed(1) + " s" : "–", ldn ? "average, full load" + (ldn < n && Object.keys(F).length ? " (" + nf.format(ldn) + " of these visits sent it)" : "") : n ? "not sent for these visits" : "average, full load"]
     ];
     var k = $("kpis"); k.textContent = "";
     tiles.forEach(function (x) {
@@ -317,11 +331,12 @@
       c.appendChild(more);
     }
   }
-  function rowsOut(container, items, base, key, share) {
+  function rowsOut(container, items, base, key, share, state, pick) {
+    state = state || F; pick = pick || setFilter;
     var max = share ? base : items.reduce(function (m, x) { return Math.max(m, x.value); }, 0) || 1;
-    var has = F.hasOwnProperty(key);
+    var has = state.hasOwnProperty(key);
     items.forEach(function (x) {
-      var on = has && F[key] === x.key;
+      var on = has && state[key] === x.key;
       var r = el("button", "m-row" + (on ? " is-on" : has ? " is-dim" : "")); r.type = "button";
       r.setAttribute("aria-pressed", on ? "true" : "false");
       var bar = el("span", "m-row-bar"); bar.style.width = Math.max(share ? 1 : 2, Math.min(100, (x.value / (max || 1)) * 100)) + "%";
@@ -330,8 +345,8 @@
       var val = el("span", "m-row-val", share ? pct(x.value, base) : nf.format(x.value));
       val.appendChild(el("small", null, " " + (share ? nf.format(x.value) : pct(x.value, base))));
       r.appendChild(val);
-      r.title = x.name + ": " + many(x.value, "visit") + " (" + pct(x.value, base) + "). " + (on ? "Click to remove this filter." : "Click to show only these visits.");
-      r.addEventListener("click", function () { setFilter(key, x.key); });
+      r.title = x.name + ": " + many(x.value, x.unit || "visit") + " (" + pct(x.value, base) + "). " + (on ? "Click to remove this filter." : "Click to show only these " + (x.unit || "visit") + "s.");
+      r.addEventListener("click", function () { pick(key, x.key); });
       container.appendChild(r);
     });
   }
@@ -355,13 +370,14 @@
   }
 
   // One-series bar chart in SVG. Hover or focus shows the numbers; click or Enter filters to that bar.
-  function barChart(box, items, unit, key) {
+  function barChart(box, items, unit, key, state, pick) {
+    state = state || F; pick = pick || setFilter;
     box.textContent = "";
     var W = box.clientWidth || 800, H = box.classList.contains("m-chart-short") ? 160 : 220, padL = 40, padB = 26, padT = 10;
     var max = items.reduce(function (m, x) { return Math.max(m, x.value); }, 0);
     var top = 4;
     if (max > 4) { var raw = max / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p10; top = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10 * 4; }
-    var ns = "http://www.w3.org/2000/svg", has = F.hasOwnProperty(key);
+    var ns = "http://www.w3.org/2000/svg", has = state.hasOwnProperty(key);
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", "100%"); svg.setAttribute("height", H);
     svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Bar chart of " + unit + ", highest " + nf.format(max) + ". Each bar is a button that filters the page.");
@@ -378,7 +394,7 @@
     var step = plotW / items.length, bw = Math.max(2, Math.min(36, step - 2));
     var every = Math.ceil(items.length / Math.max(1, Math.floor(plotW / 64)));
     items.forEach(function (it, i) {
-      var on = has && F[key] === it.key;
+      var on = has && state[key] === it.key;
       var x = padL + i * step + (step - bw) / 2;
       var h = top ? (it.value / top) * plotH : 0;
       if (on) {
@@ -397,13 +413,13 @@
       hit.setAttribute("class", "m-hit"); hit.setAttribute("tabindex", "0"); hit.setAttribute("role", "button");
       hit.setAttribute("aria-pressed", on ? "true" : "false");
       hit.setAttribute("aria-label", it.tip.replace(/\n/g, ", ") + (on ? ". Selected, press to remove." : ". Press to filter."));
-      var tipText = it.tip + "\n" + (on ? "Click to remove this filter" : "Click to show only these visits");
+      var tipText = it.tip + "\n" + (on ? "Click to remove this filter" : "Click to show only these " + unit);
       hit.addEventListener("mouseenter", function (e) { tip(tipText, e); });
       hit.addEventListener("mousemove", function (e) { tip(tipText, e); });
       hit.addEventListener("focus", function () { var b = hit.getBoundingClientRect(); tip(tipText, { clientX: b.left + b.width / 2, clientY: b.top + 30 }); });
       hit.addEventListener("mouseleave", hideTip); hit.addEventListener("blur", hideTip);
-      hit.addEventListener("click", function () { hideTip(); setFilter(key, it.key); });
-      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFilter(key, it.key); } });
+      hit.addEventListener("click", function () { hideTip(); pick(key, it.key); });
+      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(key, it.key); } });
       svg.appendChild(hit);
       if (i % every === 0) {
         var lt = document.createElementNS(ns, "text");
@@ -625,6 +641,133 @@
     setView((x0 + x1) / 2 - w.w / k / 2, (y0 + y1) / 2 - w.h / k / 2, k);
   }
 
+  // ---------- named links ----------
+  function linkUrl(code) {
+    var base = /(^|\.)roibot\.us$/.test(location.hostname) ? "https://www.roibot.us" : location.origin;
+    return base + "/?r=" + code;
+  }
+  function copyText(text, done) {
+    var ok = function () { done(true); }, fail = function () { done(false); };
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, fail); return; } } catch (e) {}
+    fail();
+  }
+  function linksCard() {
+    var w = $("links"); w.textContent = "";
+    var codes = Object.keys(LINKS);
+    if (!codes.length) { w.appendChild(el("p", "m-empty", "No named links yet. Make one above, then send it to that person or company.")); return; }
+    var rows = rowsExcept("link"), st = {};
+    codes.forEach(function (c) { st[c] = { visits: 0, keys: {}, last: 0 }; });
+    rows.forEach(function (v) { var x = st[v.lk]; if (x && v.lkName) { x.visits++; x.keys[v.vkey] = 1; x.last = Math.max(x.last, v.t); } });
+    var list = codes.map(function (c) { var x = st[c]; return { code: c, name: LINKS[c].name, created: LINKS[c].created, visits: x.visits, people: Object.keys(x.keys).length, last: x.last }; })
+      .sort(function (a, b) { return (b.last - a.last) || (b.created - a.created); });
+    var tb = el("table", "m-table m-table-click"), tr = el("tr");
+    ["Name", "Link to send", "Visits", "Visitors", "Last visit (PT)", ""].forEach(function (h, i) { var th = el("th", i >= 2 && i <= 3 ? "num" : null, h); tr.appendChild(th); });
+    var th0 = el("thead"); th0.appendChild(tr); tb.appendChild(th0);
+    var body = el("tbody");
+    list.forEach(function (l) {
+      var row = el("tr");
+      row.appendChild(el("td", "m-strong", l.name));
+      var lc = el("td", "m-linkcell");
+      lc.appendChild(el("code", null, linkUrl(l.code).replace(/^https:\/\//, "")));
+      var cp = el("button", "m-btn m-btn-small", "Copy"); cp.type = "button"; cp.setAttribute("aria-label", "Copy the link for " + l.name);
+      cp.addEventListener("click", function (e) { e.stopPropagation(); copyText(linkUrl(l.code), function (ok) { cp.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { cp.textContent = "Copy"; }, 1600); }); });
+      cp.addEventListener("keydown", function (e) { e.stopPropagation(); });
+      lc.appendChild(cp); row.appendChild(lc);
+      row.appendChild(el("td", "num", nf.format(l.visits)));
+      row.appendChild(el("td", "num", nf.format(l.people)));
+      row.appendChild(el("td", null, l.last ? whenFmt.format(new Date(l.last)) : "Not opened yet"));
+      var dc = el("td"), del = el("button", "m-btn m-btn-small m-btn-quiet", "Delete"); del.type = "button";
+      del.setAttribute("aria-label", "Delete the link for " + l.name);
+      del.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (data && data.sample) { $("link-msg").textContent = "This is the sample page, so links can't be changed here."; return; }
+        if (!window.confirm("Delete the link for " + l.name + "? The link stops being tracked, and its past visits lose the name.")) return;
+        api("/api/links?code=" + l.code, { method: "DELETE" }).then(function (r) {
+          if (!r.ok) { $("link-msg").textContent = "Couldn't delete that link. Try again."; return; }
+          delete LINKS[l.code]; if (F.link === l.code) delete F.link;
+          ALL.forEach(linkName); $("link-msg").textContent = "Deleted the link for " + l.name + "."; renderAll();
+        });
+      });
+      del.addEventListener("keydown", function (e) { e.stopPropagation(); });
+      dc.appendChild(del); row.appendChild(dc);
+      clickableRow(row, F.link === l.code, "Click to show only visits from this link", function () { setFilter("link", l.code); });
+      body.appendChild(row);
+    });
+    tb.appendChild(body); w.appendChild(tb);
+  }
+  $("link-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("link-name").value.trim(), msg = $("link-msg"), btn = e.target.querySelector("button");
+    if (!name) return;
+    if (data && data.sample) { msg.textContent = "This is the sample page, so links can't be made here."; return; }
+    btn.disabled = true; msg.textContent = "";
+    api("/api/links", { method: "POST", body: JSON.stringify({ name: name }) }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok) { msg.textContent = r.error === "too-many" ? "You have 500 links already. Delete some first." : r.error === "signed-out" ? "You're signed out. Reload and sign in." : "Couldn't make the link. Try again."; return; }
+      LINKS[r.link.code] = r.link; $("link-name").value = "";
+      var url = linkUrl(r.link.code);
+      copyText(url, function (ok) { msg.textContent = "Link for " + r.link.name + " is ready" + (ok ? " and copied" : "") + ": " + url; });
+      renderAll();
+    }).catch(function () { btn.disabled = false; msg.textContent = "Couldn't reach the server. Try again."; });
+  });
+
+  // ---------- bots ----------
+  var BF = {};
+  var BOT_DIMS = { day: "Day", name: "Bot", kind: "Kind", cc: "From", path: "Asked for" };
+  function pickBot(key, val) { if (BF[key] === val) delete BF[key]; else BF[key] = val; botsSection(); }
+  function botsSection() {
+    var sum = $("bots-sum"), b = BOTS;
+    ["bots-sum", "chart-bots", "bot-name", "bot-kind", "bot-cc", "bot-path", "bot-recent"].forEach(function (id) { $(id).textContent = ""; });
+    if (!b || b.error) { sum.appendChild(el("p", "m-empty", "Bot counts couldn't load. Try Refresh.")); return; }
+    var total = 0; b.daily.forEach(function (d) { total += d.total; });
+    var detailed = 0; Object.keys(b.dims.name).forEach(function (k) { detailed += b.dims.name[k]; });
+    var ai = (b.dims.kind["AI crawler"] || 0) + (b.dims.kind["AI assistant"] || 0);
+    var names = Object.keys(b.dims.name).sort(function (x, y) { return b.dims.name[y] - b.dims.name[x]; });
+    [[nf.format(total), "bot requests in this range"], [nf.format(names.length), "different bots"], [names[0] || "–", "most active bot"], [pct(ai, detailed), "from AI crawlers and assistants"]].forEach(function (t) {
+      var d = el("div"); d.appendChild(el("b", null, t[0])); d.appendChild(el("span", null, t[1])); sum.appendChild(d);
+    });
+    var note = "Search engines, AI crawlers, link previews, monitors and scripts. Most never run the page's counter, so they are noted when they ask for a page. No IP addresses are kept.";
+    if (b.capped) note += " On " + many(b.capped, "day") + " more than " + nf.format(b.detailPerDay) + " bot requests came in; past that, only the day's total is kept.";
+    $("bots-note").textContent = note;
+    barChart($("chart-bots"), b.daily.map(function (d) { return { key: d.day, label: fmtDay(d.day), value: d.total, tip: fmtDay(d.day) + "\n" + many(d.total, "bot request") }; }), "bot requests", "day", BF, pickBot);
+    var listOf = function (id, key, obj, fmt) {
+      var items = Object.keys(obj).map(function (k) { return { key: k, name: fmt ? fmt(k) : k, value: obj[k], unit: "request" }; }).sort(function (x, y) { return y.value - x.value; }).slice(0, 10);
+      if (!items.length) { $(id).appendChild(el("p", "m-empty", "No bot requests in this range.")); return; }
+      rowsOut($(id), items, detailed, key, false, BF, pickBot);
+    };
+    listOf("bot-name", "name", b.dims.name);
+    listOf("bot-kind", "kind", b.dims.kind);
+    listOf("bot-cc", "cc", b.dims.cc, countryName);
+    listOf("bot-path", "path", b.dims.path);
+    // chips for the bot filters
+    var bf = $("bot-filter"); bf.textContent = "";
+    var keys = Object.keys(BF);
+    bf.hidden = !keys.length;
+    keys.forEach(function (k) {
+      var c = el("button", "m-chip"); c.type = "button";
+      c.appendChild(el("span", "m-chip-k", BOT_DIMS[k] + ":"));
+      c.appendChild(document.createTextNode(" " + (k === "day" ? fmtDay(BF[k]) : k === "cc" ? countryName(BF[k]) : BF[k]) + " "));
+      var x = el("span", "m-chip-x", "×"); x.setAttribute("aria-hidden", "true"); c.appendChild(x);
+      c.addEventListener("click", function () { delete BF[k]; botsSection(); });
+      bf.appendChild(c);
+    });
+    if (keys.length) { var clr = el("button", "m-btn m-btn-small", "Show all bot requests"); clr.type = "button"; clr.addEventListener("click", function () { BF = {}; botsSection(); }); bf.appendChild(clr); }
+    // recent requests, newest first
+    var rec = b.recent.filter(function (r) {
+      var parts = {}; ptParts.formatToParts(new Date(r.t)).forEach(function (x) { parts[x.type] = x.value; });
+      var day = parts.year + "-" + parts.month + "-" + parts.day;
+      return (!BF.day || BF.day === day) && (!BF.name || BF.name === r.n) && (!BF.kind || BF.kind === r.k) && (!BF.cc || BF.cc === r.c) && (!BF.path || BF.path === r.p);
+    });
+    var w = $("bot-recent");
+    if (!rec.length) { w.appendChild(el("p", "m-empty", b.recent.length ? "No recent bot requests match." : "No bot requests noted yet.")); return; }
+    var shown = rec.slice(0, 100);
+    w.appendChild(table(["When (PT)", "Bot", "Kind", "Asked for", "From", "How it was seen"], shown.map(function (r) {
+      return [whenFmt.format(new Date(r.t)), r.n, r.k, (r.m && r.m !== "GET" ? r.m + " " : "") + r.p, r.ci ? r.ci + ", " + countryName(r.c) : countryName(r.c), r.v];
+    })));
+    Array.prototype.forEach.call(w.querySelectorAll("tbody tr"), function (tr, i) { if (shown[i].ua) tr.title = shown[i].ua; });
+    if (rec.length > shown.length) w.appendChild(el("p", "m-muted m-small", "Showing the newest 100 of " + nf.format(rec.length) + ". The list keeps the last 500 bot requests."));
+  }
+
   // ---------- visitors and visits ----------
   var T = { mode: "people", page: 0, sort: { people: { key: "t", dir: -1 }, visits: { key: "t", dir: -1 } }, gsort: { key: "visits", dir: -1 } };
   var PAGE = 50;
@@ -697,7 +840,8 @@
     if (T.mode === "people") {
       var m = {};
       s.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (v) {
-        var p = m[v.vkey] || (m[v.vkey] = { key: v.vkey, tag: v.tag || "–", t: v.t, last: v.last || v.t, city: v.city, src: v.src, dev: v.dev, visits: 0, pages: 0, eng: 0, secs: {}, demo: "", clicks: 0 });
+        var p = m[v.vkey] || (m[v.vkey] = { key: v.vkey, tag: v.tag || "–", t: v.t, last: v.last || v.t, city: v.city, src: v.src, dev: v.dev, visits: 0, pages: 0, eng: 0, secs: {}, demo: "", clicks: 0, lkName: "" });
+        if (v.lkName && !p.lkName) p.lkName = v.lkName;
         p.visits++; p.pages += v.pages || 1; p.eng += v.eng; p.clicks += v.clicks; p.last = Math.max(p.last, v.last || v.t);
         v.secList.forEach(function (x) { p.secs[x] = 1; }); if (v.demo) p.demo = "Yes";
       });
@@ -712,6 +856,7 @@
     var cols = T.mode === "people"
       ? [["Visitor", "tag"], ["When (PT)", "t", 1], ["From", "city"], ["Came via", "src"], ["Device", "dev"], ["Visits", "visits", 1], ["Engaged", "eng", 1], ["Sections seen", "secCount", 1], ["Book a demo", "demo"]]
       : [["When (PT)", "t", 1], ["Visitor", "tag"], ["From", "city"], ["Came via", "src"], ["Campaign", "utm"], ["Device", "dev"], ["Engaged", "eng", 1], ["Scrolled", "scroll", 1], ["Sections seen", "secCount", 1], ["Clicks", "clicks", 1], ["Book a demo", "demo"]];
+    if (Object.keys(LINKS).length) cols.splice(1, 0, ["Named link", "lkName"]);
     var tb = el("table", "m-table m-table-click");
     tb.appendChild(headRow(cols, st, function () { T.page = 0; people(ALL.filter(function (v) { return passes(v); })); }));
     var body = el("tbody");
@@ -779,9 +924,9 @@
 
   var csvCell = function (x) { var s = String(x == null ? "" : x); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   $("csv").addEventListener("click", function () {
-    var rows = [["When (Pacific)", "Visitor", "City", "Country", "Came via", "Campaign", "Device", "Browser", "OS", "Screen", "Language", "First page", "Pages", "Engaged seconds", "Scrolled %", "Sections seen", "Clicks", "Clicked", "Book a demo"]];
+    var rows = [["When (Pacific)", "Visitor", "City", "Country", "Came via", "Campaign", "Device", "Browser", "OS", "Screen", "Language", "First page", "Pages", "Engaged seconds", "Scrolled %", "Sections seen", "Clicks", "Clicked", "Book a demo", "Named link"]];
     ALL.filter(function (v) { return passes(v); }).forEach(function (v) {
-      rows.push([v.day + " " + new Date(v.t).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour12: false }), v.tag, v.city, v.country, v.src, v.utm, v.device, v.browser, v.os, v.screen, v.lang, v.page, v.pages, Math.round(v.eng / 1000), v.scroll, v.secList.map(function (s) { return SECTION_SHORT[s]; }).join(" "), v.clicks, v.clList.map(clickName).join("; "), v.demo]);
+      rows.push([v.day + " " + new Date(v.t).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour12: false }), v.tag, v.city, v.country, v.src, v.utm, v.device, v.browser, v.os, v.screen, v.lang, v.page, v.pages, Math.round(v.eng / 1000), v.scroll, v.secList.map(function (s) { return SECTION_SHORT[s]; }).join(" "), v.clicks, v.clList.map(clickName).join("; "), v.demo, v.lkName]);
     });
     var blob = new Blob(["\ufeff" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);

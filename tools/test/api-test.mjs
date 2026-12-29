@@ -29,6 +29,7 @@ function run([cmd, ...a]) {
     case "LRANGE": return (db.get(a[0]) || []).slice(Number(a[1]), Number(a[2]) + 1);
     case "ZREM": { const z = db.get(a[0]); return z && z.delete(a[1]) ? 1 : 0; }
     case "ZCARD": return db.get(a[0])?.size || 0;
+    case "HLEN": { const m = db.get(a[0]); return m instanceof Map ? m.size : 0; }
     case "HGET": { const m = db.get(a[0]); return m instanceof Map ? (m.get(a[1]) ?? null) : null; }
     case "DBSIZE": return db.size;
     case "ZREVRANGEBYSCORE": {
@@ -56,6 +57,10 @@ process.env.VERCEL_ENV = "production";
 const { POST: collect } = await import("../../api/collect.js");
 const login = await import("../../api/session.js");
 const { GET: stats } = await import("../../api/stats.js");
+const linksApi = await import("../../api/links.js");
+const { GET: botsApi } = await import("../../api/bots.js");
+const { default: middleware } = await import("../../middleware.js");
+const { botInfo } = await import("../../api/_bots.js");
 const { GET: visitsApi } = await import("../../api/visits.js");
 
 const UA_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
@@ -74,7 +79,7 @@ await send({ t: "eng", v: "visitAAAA1", ms: 37000, sc: [75, 25], sec: ["platform
 await send({ t: "clk", v: "visitAAAA1", k: "demo", n: "Book a demo (hero)" });
 await send({ t: "clk", v: "visitAAAA1", k: "demo", n: "Book a demo (header)" });
 // visit 2: phone in Germany, 4 s
-await send({ t: "pv", v: "visitBBBB2", p: "/", r: "", w: 390, l: "de-DE", ld: 2400 }, UA_PHONE, "198.51.100.7", { "x-vercel-ip-country": "DE", "x-vercel-ip-city": "M%C3%BCnchen" });
+await send({ t: "pv", v: "visitBBBB2", p: "/", r: "", w: 390, l: "de-DE", ld: 2400, k: "abc234" }, UA_PHONE, "198.51.100.7", { "x-vercel-ip-country": "DE", "x-vercel-ip-city": "M%C3%BCnchen" });
 await send({ t: "eng", v: "visitBBBB2", ms: 4000, sc: [], sec: ["hero"] }, UA_PHONE, "198.51.100.7");
 // a bot, an event for an unknown visit, junk
 await send({ t: "pv", v: "visitCCCC3", p: "/" }, "Googlebot/2.1 (+http://www.google.com/bot.html)");
@@ -100,7 +105,7 @@ r = await stats(new Request("https://www.roibot.us/api/stats?days=7", { headers:
 assert.equal(r.status, 200);
 const s = await r.json();
 const t = s.totals;
-assert.equal(t.pv, 3); assert.equal(t.visits, 2); assert.equal(t.uv, 2); assert.equal(t.bots, 1);
+assert.equal(t.pv, 3); assert.equal(t.visits, 2); assert.equal(t.uv, 2); assert.equal(t.bots, undefined);
 assert.equal(t.eng_ms, 49000); assert.equal(t.engaged, 1); assert.equal(t.demo, 2); assert.equal(t.demo_visits, 1);
 assert.equal(t.ld_n, 2); assert.equal(t.ld_sum, 3600);
 assert.equal(s.dims.ref["linkedin.com"], 1); assert.equal(s.dims.ref.Direct, 1);
@@ -135,12 +140,63 @@ assert.equal(v1.geo, "37.3,-121.9"); assert.match(v1.who, /^[0-9a-f]{10}$/); ass
 assert.deepEqual(v1.cl.split("\u001f"), ["demo: Book a demo (header)", "demo: Book a demo (hero)"]);
 const v2 = vis.find((v) => !v.demo);
 assert.equal(v2.geo, ""); assert.notEqual(v2.who, v1.who); assert.equal(v2.cl, "");
+assert.equal(v2.lk, "abc234"); assert.equal(v1.lk, "");
+// a bad link code is ignored
+await send({ t: "pv", v: "visitBADLK1", p: "/", k: "<script>" });
+assert.ok(![...db.values()].some((m) => m instanceof Map && m.get("visitBADLK1|lk")));
+
+// stats ?lite=1 skips the breakdowns
+const lite = await (await stats(new Request("https://www.roibot.us/api/stats?days=7&lite=1", { headers: { cookie } }))).json();
+assert.equal(lite.totals.visits, 3); assert.deepEqual(lite.dims.country, {});
+
+// named links: signed-in only, add, list, delete; names stay in the store
+r = await linksApi.POST(new Request("https://www.roibot.us/api/links", { method: "POST", body: JSON.stringify({ name: "Jane" }) }));
+assert.equal(r.status, 401);
+r = await linksApi.POST(new Request("https://www.roibot.us/api/links", { method: "POST", body: JSON.stringify({ name: "  Jane <b>Lee</b>, Acme  " }), headers: { cookie } }));
+const made = await r.json();
+assert.ok(made.ok); assert.match(made.link.code, /^[a-z0-9]{6}$/); assert.equal(made.link.name, "Jane bLee/b, Acme");
+r = await linksApi.POST(new Request("https://www.roibot.us/api/links", { method: "POST", body: JSON.stringify({ name: "" }), headers: { cookie } }));
+assert.equal(r.status, 400);
+let ll = await (await linksApi.GET(new Request("https://www.roibot.us/api/links", { headers: { cookie } }))).json();
+assert.equal(ll.links.length, 1); assert.equal(ll.links[0].code, made.link.code);
+r = await linksApi.DELETE(new Request("https://www.roibot.us/api/links?code=" + made.link.code, { method: "DELETE", headers: { cookie } }));
+assert.equal(r.status, 200);
+ll = await (await linksApi.GET(new Request("https://www.roibot.us/api/links", { headers: { cookie } }))).json();
+assert.equal(ll.links.length, 0);
+
+// bots: names and kinds
+assert.equal(botInfo("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)").name, "Googlebot");
+assert.equal(botInfo("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)").kind, "AI crawler");
+assert.equal(botInfo("curl/8.4.0").name, "curl");
+assert.equal(botInfo("Mozilla/5.0 (compatible; FooCrawler/1.0)").name, "FooCrawler");
+assert.equal(botInfo(UA_MAC), null); assert.equal(botInfo(UA_PHONE), null);
+assert.equal(botInfo("").name, "No browser name");
+// middleware: people pass with nothing recorded; bots are noted after the response
+const pending = [];
+const ctx = { waitUntil: (p) => pending.push(p) };
+assert.equal(middleware(new Request("https://www.roibot.us/", { headers: { "user-agent": UA_MAC } }), ctx), undefined);
+assert.equal(pending.length, 0);
+middleware(new Request("https://www.roibot.us/assets/site.css", { headers: { "user-agent": "curl/8.4.0" } }), ctx);
+assert.equal(pending.length, 0);
+middleware(new Request("https://www.roibot.us/robots.txt", { headers: { "user-agent": "Mozilla/5.0 (compatible; GPTBot/1.2)", "x-vercel-ip-country": "US", "x-forwarded-for": "203.0.113.99" } }), ctx);
+middleware(new Request("https://www.roibot.us/wp-login.php?x=1", { headers: { "user-agent": "python-requests/2.31", "x-vercel-ip-country": "NL" } }), ctx);
+assert.equal(pending.length, 2);
+await Promise.all(pending);
+const bj = await (await botsApi(new Request("https://www.roibot.us/api/bots?days=7", { headers: { cookie } }))).json();
+// Googlebot ran the page script earlier (visitCCCC3), plus the two page requests here
+assert.equal(bj.daily.reduce((a, d) => a + d.total, 0), 3);
+assert.equal(bj.dims.name["GPTBot (OpenAI)"], 1); assert.equal(bj.dims.name.Googlebot, 1); assert.equal(bj.dims.kind["Script or tool"], 1);
+assert.equal(bj.dims.path["/wp-login.php?…"], 1); assert.equal(bj.dims.cc.NL, 1);
+assert.equal(bj.dims.via["Ran the page script"], 1); assert.equal(bj.dims.via["Asked for the page"], 2);
+assert.equal(bj.recent.length, 3); assert.equal(bj.recent[0].n, "Python script");
+r = await botsApi(new Request("https://www.roibot.us/api/bots?days=7"));
+assert.equal(r.status, 401);
 r = await visitsApi(new Request("https://www.roibot.us/api/visits?days=7"));
 assert.equal(r.status, 401);
 // many visits all come back
 for (let i = 0; i < 120; i++) await send({ t: "pv", v: "bulkvisit" + String(i).padStart(3, "0"), p: "/", w: 800, l: "en" }, UA_MAC, "192.0.2." + (i % 250));
 const big = decode(await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=31", { headers: { cookie } }))).json());
-assert.equal(big.length, 122);
+assert.equal(big.length, 123);
 // an older window holds none of today's visits
 const older = decode(await (await visitsApi(new Request("https://www.roibot.us/api/visits?days=31&skip=31", { headers: { cookie } }))).json());
 assert.equal(older.length, 0);

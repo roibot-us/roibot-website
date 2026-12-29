@@ -88,6 +88,17 @@
         </div>
       </section>
 
+      <section class="m-card" id="links-card" aria-labelledby="links-title">
+        <div class="m-card-head"><h2 id="links-title">Named links</h2><span class="m-muted m-small">who opened the link you sent</span></div>
+        <p class="m-muted m-small">Make a link for one person or company and send it to them. Visits that start from that link show under the name you give here. Names are kept only in your private store. Your own clicks on these links aren't counted while this browser is marked as yours.</p>
+        <form class="m-link-form" id="link-form">
+          <label>Name<input id="link-name" maxlength="60" placeholder="Jane Lee, Acme Logistics" autocomplete="off" required></label>
+          <button class="m-btn m-btn-primary m-btn-mid" type="submit">Make link</button>
+          <span class="m-small" id="link-msg" role="status"></span>
+        </form>
+        <div class="m-table-wrap" id="links"></div>
+      </section>
+
       <div class="m-grid">
         <section class="m-card"><div class="m-card-head"><h2>Where visitors come from</h2></div><div id="list-src"></div></section>
         <section class="m-card"><div class="m-card-head"><h2>Campaigns (UTM tags)</h2></div><div id="list-utm"></div></section>
@@ -150,6 +161,24 @@
             </select></label>
           </div>
           <div class="m-table-wrap" id="groups"></div>
+        </div>
+      </section>
+
+      <section class="m-card m-bots" id="bots-card" aria-labelledby="bots-title">
+        <div class="m-card-head"><h2 id="bots-title">Bots</h2><span class="m-muted m-small">kept out of every number above</span></div>
+        <p class="m-muted m-small" id="bots-note">Search engines, AI crawlers, link previews, monitors and scripts. Most never run the page's counter, so they are noted when they ask for a page. No IP addresses are kept.</p>
+        <div class="m-sum" id="bots-sum"></div>
+        <div class="m-chart m-chart-short" id="chart-bots"></div>
+        <div class="m-bot-filter" id="bot-filter" hidden></div>
+        <div class="m-grid m-grid-plain">
+          <div><h3 class="m-h3">Which bots</h3><div id="bot-name"></div></div>
+          <div><h3 class="m-h3">What kind</h3><div id="bot-kind"></div></div>
+          <div><h3 class="m-h3">Where from</h3><div id="bot-cc"></div></div>
+          <div><h3 class="m-h3">What they asked for</h3><div id="bot-path"></div></div>
+        </div>
+        <div class="m-sub">
+          <div class="m-sub-head"><h3>Recent bot requests</h3><span class="m-muted m-small">Click a bot, kind, place or page above to show only those requests</span></div>
+          <div class="m-table-wrap" id="bot-recent"></div>
         </div>
       </section>
 

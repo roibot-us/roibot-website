@@ -1,6 +1,7 @@
 // Receives page events from assets/track.js and adds them to the daily counts and the visit log.
 // No cookies, no IP addresses stored: a visitor is a hash of IP + browser with a salt that changes daily.
 import { P, DAY_TTL, redis, counted, storeConfig, dayOf, hourOf, clientIp, sha, dailySalt, clip, isBot, parseUA, MONTHLY_COMMANDS, PAUSE_AT } from "./_lib.js";
+import { botInfo, recordBot } from "./_bots.js";
 
 const SECTIONS = new Set(["hero", "problem", "platform", "product", "results", "solutions", "trust", "company", "contact"]);
 const SCROLL = new Set([25, 50, 75, 100]);
@@ -44,7 +45,11 @@ export async function POST(req) {
   const f = (k) => vid + "|" + k;
 
   try {
-    if (isBot(ua)) { await counted([["HINCRBY", n, "bots", 1], ["EXPIRE", n, DAY_TTL]]); return ok(); }
+    // Bots that run the page script are kept out of the visitor counts and noted with the other bot traffic.
+    if (isBot(ua) || botInfo(ua)) {
+      if (e.t === "pv") await recordBot(req, { path: cleanPath(e.p), via: "Ran the page script" });
+      return ok();
+    }
 
     if (e.t === "pv") {
       const path = cleanPath(e.p);
@@ -72,12 +77,14 @@ export async function POST(req) {
         ["HSETNX", VD, f("src"), source],
         ["HSETNX", VD, f("place"), place],
         ["HSETNX", VD, f("dev"), device + " · " + browser + " · " + os],
+        // A named link's code (from ?r= on the link the owner sent); the name lives only in the owner's list.
+        ...(/^[a-z0-9]{6}$/.test(e.k || "") ? [["HSETNX", VD, f("lk"), e.k]] : []),
         ["HINCRBY", VD, f("pages"), 1],
         ["HSET", VD, f("last"), String(now)],
       ]);
       const isNew = first.results[0] === 1;
       if (first.used > LIMIT) { // free plan nearly used up: pause until next month
-        if (isNew) await redis([["HDEL", VD, ...["t", "page", "src", "place", "dev", "pages", "last"].map(f)]]);
+        if (isNew) await redis([["HDEL", VD, ...["t", "page", "src", "place", "dev", "lk", "pages", "last"].map(f)]]);
         return ok();
       }
 

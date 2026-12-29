@@ -45,17 +45,35 @@
   var ref = "";
   try { if (document.referrer) { var r = new URL(document.referrer); if (r.hostname !== host) ref = r.hostname; } } catch (err) {}
   var q = new URLSearchParams(location.search);
-  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-  function pageview() {
-    var ld = nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd) : 0;
-    send({
+  // A named link (?r=abc123) the owner sent to one contact. Taken off the address bar so a copied link isn't tagged.
+  var link = /^[a-z0-9]{6}$/.test(q.get("r") || "") ? q.get("r") : "";
+  if (link) {
+    try { q.delete("r"); var rest = q.toString(); history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch (err) {}
+  }
+  // Full page load time. Read when sent: some browsers give a snapshot of the timing entry taken before load ended.
+  function loadTime() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (nav && nav.loadEventEnd > 0) return Math.round(nav.loadEventEnd);
+      var t = performance.timing;
+      if (t && t.loadEventEnd > 0 && t.navigationStart > 0) return t.loadEventEnd - t.navigationStart;
+    } catch (err) {}
+    return 0;
+  }
+  function pageview(tries) {
+    var ld = loadTime();
+    // loadEventEnd is filled in just after the load handlers finish: wait a moment if it isn't there yet.
+    if (!ld && (tries || 0) < 3) { setTimeout(function () { pageview((tries || 0) + 1); }, 250); return; }
+    var ev = {
       t: "pv", p: location.pathname, r: ref,
       u: { s: q.get("utm_source") || "", m: q.get("utm_medium") || "", c: q.get("utm_campaign") || "" },
       w: screen.width || window.innerWidth, l: n.language || "", ld: ld
-    });
+    };
+    if (link) ev.k = link;
+    send(ev);
   }
-  if (document.readyState === "complete") pageview();
-  else window.addEventListener("load", function () { setTimeout(pageview, 0); }, { once: true });
+  if (document.readyState === "complete") pageview(0);
+  else window.addEventListener("load", function () { setTimeout(function () { pageview(0); }, 0); }, { once: true });
 
   // ---------- engaged time: the tab is visible and the visitor moved, scrolled, typed or touched in the last 30 s ----------
   var engaged = 0, sent = 0, lastTick = Date.now(), lastAct = Date.now();

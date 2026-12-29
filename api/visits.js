@@ -5,8 +5,8 @@
 import { P, json, counted, storeConfig, hasSession, lastDays } from "./_lib.js";
 
 export const SECTIONS = ["hero", "problem", "platform", "product", "results", "solutions", "trust", "company", "contact"];
-export const COLUMNS = ["t", "last", "page", "src", "utm", "place", "dev", "screen", "lang", "pages", "eng", "scroll", "sections", "clicks", "demo", "who", "geo", "ld", "cl"];
-const TEXT = new Set(["page", "src", "utm", "place", "dev", "screen", "lang", "demo", "who", "geo", "cl"]);
+export const COLUMNS = ["t", "last", "page", "src", "utm", "place", "dev", "screen", "lang", "pages", "eng", "scroll", "sections", "clicks", "demo", "who", "geo", "ld", "cl", "lk"];
+const TEXT = new Set(["page", "src", "utm", "place", "dev", "screen", "lang", "demo", "who", "geo", "cl", "lk"]);
 export const CLICK_SEP = "\u001f"; // between click names in "cl"
 
 export function parseDay(arr) {
@@ -29,7 +29,7 @@ export function parseDay(arr) {
       place: o.place || "", dev: o.dev || "", screen: o.screen || "", lang: o.lang || "",
       pages: Number(o.pages) || 1, eng: Number(o.eng) || 0, scroll: Number(o.scroll) || 0, sections: mask,
       clicks: Number(o.clicks) || 0, demo: o.demo || "",
-      who: o.who || "", geo: o.geo || "", ld: Number(o.ld) || 0, cl,
+      who: o.who || "", geo: o.geo || "", ld: Number(o.ld) || 0, cl, lk: o.lk || "",
     });
   }
   return out;
