@@ -283,6 +283,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-only]"), function (e) { e.hidden = e.getAttribute("data-only").split(" ").indexOf(MODE) < 0; });
     var w = W();
     ["src", "utm", "browser", "os", "page"].forEach(function (k) { DIMS[k].name = w[k]; });
+    DIMS.visitor.name = MODE === "bots" ? "Bot" : MODE === "all" ? "Visitor or bot" : "Visitor";
+    DIMS.visit.name = MODE === "bots" ? "Request" : "Visit";
     var sel = $("group-by");
     Array.prototype.forEach.call(sel.options, function (o) {
       if (o.value === "type") { o.hidden = MODE !== "all"; return; }
