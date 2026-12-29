@@ -7,7 +7,7 @@ index.html               the page: hero, problem, platform, product views, resul
 assets/site.css          the styles (palette and type scale at the top)
 assets/site.js           product view tabs, run-page timeline, floor animation, reveal on scroll
 assets/favicon.svg       the tab icon
-assets/img/hero-floor*.webp  the hero background, a 3D illustration (hero-og.jpg is the link preview)
+assets/img/hero-floor*.webp  3D illustration behind the interview page welcome (hero-og.jpg is the link preview card)
 assets/img/render-*.webp 3D illustrations (warehouse, robot, workstation, charging)
 tools/render/            the page that makes those illustrations, with three.js r128 (MIT) in tools/render/vendor; not deployed, see .vercelignore
 ```
