@@ -712,9 +712,9 @@
   });
 
   // ---------- bots ----------
-  var BF = {};
+  var BF = {}, BSHOW = 25;
   var BOT_DIMS = { day: "Day", name: "Bot", kind: "Kind", cc: "From", path: "Asked for" };
-  function pickBot(key, val) { if (BF[key] === val) delete BF[key]; else BF[key] = val; botsSection(); }
+  function pickBot(key, val) { if (BF[key] === val) delete BF[key]; else BF[key] = val; BSHOW = 25; botsSection(); }
   function botsSection() {
     var sum = $("bots-sum"), b = BOTS;
     ["bots-sum", "chart-bots", "bot-name", "bot-kind", "bot-cc", "bot-path", "bot-recent"].forEach(function (id) { $(id).textContent = ""; });
@@ -760,12 +760,17 @@
     });
     var w = $("bot-recent");
     if (!rec.length) { w.appendChild(el("p", "m-empty", b.recent.length ? "No recent bot requests match." : "No bot requests noted yet.")); return; }
-    var shown = rec.slice(0, 100);
+    var shown = rec.slice(0, BSHOW);
     w.appendChild(table(["When (PT)", "Bot", "Kind", "Asked for", "From", "How it was seen"], shown.map(function (r) {
       return [whenFmt.format(new Date(r.t)), r.n, r.k, (r.m && r.m !== "GET" ? r.m + " " : "") + r.p, r.ci ? r.ci + ", " + countryName(r.c) : countryName(r.c), r.v];
     })));
     Array.prototype.forEach.call(w.querySelectorAll("tbody tr"), function (tr, i) { if (shown[i].ua) tr.title = shown[i].ua; });
-    if (rec.length > shown.length) w.appendChild(el("p", "m-muted m-small", "Showing the newest 100 of " + nf.format(rec.length) + ". The list keeps the last 500 bot requests."));
+    if (rec.length > shown.length) {
+      var more = el("button", "m-link m-more", "Show " + Math.min(100, rec.length - shown.length) + " more of " + nf.format(rec.length)); more.type = "button";
+      more.addEventListener("click", function () { BSHOW += 100; botsSection(); });
+      w.appendChild(more);
+    }
+    w.appendChild(el("p", "m-muted m-small", "The list keeps the last 500 bot requests. Hover a row to see the bot's full browser name."));
   }
 
   // ---------- visitors and visits ----------
