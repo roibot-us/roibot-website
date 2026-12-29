@@ -192,3 +192,24 @@ button.m-row.is-dim:hover { opacity: 1; }
 .m-sec { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 999px; background: var(--bar-row); color: var(--ink); }
 #table-hint { margin-bottom: 6px; }
 @media (max-width: 700px) { .m-filterbar { top: 0; position: static; } .m-map-tools .m-btn-small { padding: 5px 9px; } }
+
+/* named links and bots */
+.m-link-form { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; margin: 10px 0 12px; }
+.m-link-form label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.m-link-form input { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; width: min(340px, 80vw); }
+.m-btn-mid { padding: 8px 14px; font-size: 14px; }
+#link-msg { color: var(--ink); overflow-wrap: anywhere; }
+.m-strong { font-weight: 700; }
+.m-linkcell { display: flex; align-items: center; gap: 8px; }
+.m-linkcell code { font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+.m-grid-plain { gap: 18px 28px; margin-top: 14px; }
+.m-h3 { font-size: 14px; margin: 0 0 8px; }
+.m-bot-filter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.m-bots .m-chart { margin-top: 6px; }
+
+/* People / Bots / Both switch, and a bot's pages in order */
+.m-mode { margin-right: .5rem; }
+.m-mode button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.m-path { max-width: 30rem; line-height: 1.7; }
+.m-path code { font-size: .78rem; padding: .05rem .3rem; border-radius: 4px; background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
+.m-path-sep { margin: 0 .25rem; color: var(--muted); }
